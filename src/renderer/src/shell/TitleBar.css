@@ -1,0 +1,50 @@
+.title-bar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: calc(var(--sidebar) + 2 * var(--gap));
+  display: flex;
+  align-items: center;
+  height: var(--title-bar);
+  padding: 0 14px 0 12px;
+  -webkit-app-region: drag;
+}
+
+[data-sidebar='hidden'] .title-bar,
+[data-sidebar='peek'] .title-bar {
+  left: 0;
+}
+
+.title-bar .window-controls {
+  margin-left: auto;
+}
+
+/* In the middle of the window, for as long as there is room. */
+.title-site {
+  position: absolute;
+  left: 50%;
+  max-width: calc(100% - 300px);
+  height: 26px;
+  padding: 0 14px;
+  overflow: hidden;
+  border-radius: 9px;
+  color: var(--ink-2);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  translate: -50%;
+  -webkit-app-region: no-drag;
+}
+
+.title-site:hover {
+  background: var(--row-hover);
+  color: var(--ink);
+}
+
+/* The pointer cannot be felt where the window is dragged, and at this edge it brings the bar along the top back. */
+.title-edge {
+  position: absolute;
+  inset: 0 110px auto 0;
+  height: 6px;
+  -webkit-app-region: no-drag;
+}

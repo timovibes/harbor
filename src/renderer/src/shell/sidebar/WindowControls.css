@@ -1,9 +1,0 @@
-.window-controls {
-  display: flex;
-  align-items: center;
-}
-
-.window-controls .window-close:hover {
-  background: var(--danger);
-  color: var(--danger-ink);
-}

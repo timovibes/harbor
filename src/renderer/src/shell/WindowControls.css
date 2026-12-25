@@ -1,0 +1,53 @@
+.window-controls {
+  display: flex;
+  flex: none;
+  align-items: center;
+  -webkit-app-region: no-drag;
+}
+
+/* Easier to hit than the dot in it. */
+.window-controls button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 28px;
+  border-radius: 9px;
+  isolation: isolate;
+}
+
+.window-controls button::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: inset 0 0 0 0.5px oklch(0 0 0 / 0.25);
+}
+
+.window-controls button:active::before {
+  filter: brightness(0.82);
+}
+
+.window-controls svg {
+  color: oklch(0.22 0.04 60);
+  opacity: 0;
+}
+
+.window-controls:is(:hover, :focus-within) svg {
+  opacity: 0.8;
+}
+
+.window-minimize {
+  --dot: #febc2e;
+}
+
+.window-maximize {
+  --dot: #28c840;
+}
+
+.window-close {
+  --dot: #ff5f57;
+}
