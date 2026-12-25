@@ -1,0 +1,49 @@
+.find-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 40px;
+  padding: 0 6px 0 14px;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+  animation: find-bar-in 140ms var(--ease-out);
+}
+
+.find-bar-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  outline: none;
+}
+
+.find-bar:has(.find-bar-input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.find-bar-input::placeholder {
+  color: var(--ink-3);
+}
+
+.find-bar-count {
+  padding: 0 8px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.find-bar-count[data-empty='true'] {
+  color: var(--danger);
+}
+
+@keyframes find-bar-in {
+  from {
+    opacity: 0;
+  }
+}

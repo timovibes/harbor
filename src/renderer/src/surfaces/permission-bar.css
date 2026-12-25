@@ -1,0 +1,46 @@
+.permission-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  min-height: 48px;
+  padding: 8px 8px 8px 14px;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+}
+
+.permission-bar > svg {
+  flex: none;
+  color: var(--accent);
+}
+
+/* A long host name wraps rather than being cut: its end is the part that says whose site it is. */
+.permission-text {
+  flex: 1 1 260px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.permission-detail {
+  display: block;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.permission-remember {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.permission-remember input {
+  margin: 0;
+  accent-color: var(--accent);
+}
