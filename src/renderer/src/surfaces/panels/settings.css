@@ -1,0 +1,100 @@
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.settings-group h2 {
+  padding: 0 0 8px 4px;
+}
+
+.settings-card {
+  padding: 0 16px;
+  background: var(--surface-2);
+  border-radius: var(--r-card);
+}
+
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 58px;
+  padding: 10px 0;
+}
+
+.setting + .setting {
+  border-top: 1px solid var(--line);
+}
+
+.setting-text {
+  min-width: 0;
+}
+
+.setting-title {
+  display: block;
+  font-weight: 550;
+}
+
+.setting-note {
+  display: block;
+  color: var(--ink-2);
+}
+
+.setting-control {
+  flex: none;
+}
+
+.settings-range {
+  width: 160px;
+  accent-color: var(--accent);
+}
+
+.settings-text {
+  padding: 12px 0;
+  color: var(--ink-2);
+}
+
+.site-permission-host {
+  overflow-wrap: anywhere;
+}
+
+.profiles li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.profiles .setting-title {
+  flex: none;
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profiles .setting-note {
+  text-align: right;
+}
+
+.about {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 24px;
+  padding: 14px 0;
+  margin: 0;
+  user-select: text;
+}
+
+.about dt {
+  color: var(--ink-2);
+}
+
+.about dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,166 @@
+.panel-sheet {
+  display: flex;
+  flex-direction: column;
+  width: min(880px, calc(100vw - 48px));
+  height: min(720px, calc(100vh - 48px));
+  background: var(--surface);
+  border-radius: var(--r-pop);
+  box-shadow: var(--shadow-pop);
+  animation: panel-in 200ms var(--ease-out);
+}
+
+.panel-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 0 14px 0 28px;
+  border-bottom: 1px solid var(--line);
+}
+
+.panel-header h1 {
+  font-size: 18px;
+  white-space: nowrap;
+}
+
+.panel-tools {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.panel-tools .text-field {
+  flex: 0 1 260px;
+}
+
+.panel-body {
+  flex: 1;
+  min-height: 0;
+  padding: 16px 20px 24px;
+  overflow-y: auto;
+  scroll-padding: 48px 0 24px;
+}
+
+.panel-body:focus-visible {
+  outline: none;
+}
+
+.panel-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 100%;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.panel-empty-title {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 550;
+}
+
+.panel-group h2 {
+  position: sticky;
+  top: -16px;
+  z-index: 1;
+  padding: 10px 8px 6px;
+  color: var(--ink-2);
+  background: var(--surface);
+}
+
+.panel-group + .panel-group {
+  margin-top: 12px;
+}
+
+/* Rows outside the visible part are not laid out, which keeps a long history quick. */
+.panel-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 36px;
+  padding-right: 4px;
+  border-radius: var(--r-row);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 36px;
+}
+
+.panel-row:hover {
+  background: var(--row-hover);
+}
+
+.panel-row-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 100%;
+  padding: 0 8px;
+  border-radius: var(--r-row);
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* Drawn inside, because content-visibility clips whatever leaves the row. */
+.panel-row-main:focus-visible,
+.panel-row .icon-button:focus-visible {
+  outline-offset: -2px;
+}
+
+.panel-row-title,
+.panel-row-note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.panel-row-title {
+  flex: 0 1 auto;
+}
+
+.panel-row-note {
+  flex: 1 100 80px;
+  min-width: 0;
+  color: var(--ink-3);
+}
+
+.panel-row time {
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.panel-row-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+}
+
+.panel-row .icon-button,
+.panel-row-hint {
+  opacity: 0;
+}
+
+.panel-row:hover .icon-button,
+.panel-row:focus-within .icon-button,
+.panel-row:hover .panel-row-hint,
+.panel-row:focus-within .panel-row-hint {
+  opacity: 1;
+}
+
+.panel-more {
+  height: 1px;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+}

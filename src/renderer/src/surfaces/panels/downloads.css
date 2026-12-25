@@ -1,0 +1,102 @@
+.download-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 10px 0 14px;
+  border-radius: var(--r-row);
+}
+
+.download-row:hover {
+  background: var(--row-hover);
+}
+
+.download-row > svg {
+  color: var(--ink-3);
+}
+
+.download-row[data-state='completed'] > svg {
+  color: var(--accent);
+}
+
+.download-row[data-state='interrupted'] > svg {
+  color: var(--danger);
+}
+
+.download-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 8px 6px;
+  margin-left: -6px;
+  border-radius: var(--r-row);
+  text-align: left;
+}
+
+.download-name,
+.download-status {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.download-name {
+  font-weight: 550;
+  /* A file name cannot use direction marks to disguise its extension. */
+  unicode-bidi: plaintext;
+}
+
+.download-status {
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.download-actions {
+  display: flex;
+  gap: 2px;
+}
+
+.download-progress {
+  position: absolute;
+  right: 14px;
+  bottom: 3px;
+  left: 46px;
+  height: 3px;
+  overflow: hidden;
+  background: var(--line);
+  border-radius: 2px;
+}
+
+.download-progress > div {
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  transition: transform 200ms linear;
+}
+
+.download-row:not([data-state='progressing']) .download-progress > div {
+  background: var(--ink-3);
+}
+
+.download-row[data-state='progressing'] .download-progress[data-unknown='true'] > div {
+  width: 30%;
+  animation: download-unknown 1.4s ease-in-out infinite;
+}
+
+.download-row:not([data-state='progressing']) .download-progress[data-unknown='true'] > div {
+  width: 30%;
+}
+
+@keyframes download-unknown {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(340%);
+  }
+}

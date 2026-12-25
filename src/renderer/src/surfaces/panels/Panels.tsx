@@ -1,0 +1,21 @@
+import { useUi } from '../../store'
+import { ArchivePanel } from './ArchivePanel'
+import { DownloadsPanel } from './DownloadsPanel'
+import { HistoryPanel } from './HistoryPanel'
+import { SettingsPanel } from './SettingsPanel'
+import { ShortcutsPanel } from './ShortcutsPanel'
+
+const PANELS = {
+  history: HistoryPanel,
+  downloads: DownloadsPanel,
+  archive: ArchivePanel,
+  settings: SettingsPanel,
+  shortcuts: ShortcutsPanel
+}
+
+export function Panels() {
+  const panel = useUi((s) => s.panel)
+  if (!panel) return null
+  const Panel = PANELS[panel]
+  return <Panel />
+}
