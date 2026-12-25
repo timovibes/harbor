@@ -1,0 +1,31 @@
+import type { CommandOf } from '@shared/ipc'
+import type { Session } from 'electron'
+import type { BrowserController } from '../controller'
+import type {
+  DownloadService, FaviconService, HistoryService, PermissionService, ShieldService, StorageService, SuggestService
+} from '../services/types'
+import type { Sessions } from './sessions'
+import type { SettingsStore } from './settings-store'
+
+export interface Services {
+  storage: StorageService
+  history: HistoryService
+  shields: ShieldService
+  downloads: DownloadService
+  permissions: PermissionService
+  suggest: SuggestService
+  favicons: FaviconService
+}
+
+/** What every window shares. */
+export interface AppContext {
+  services: Services
+  settings: SettingsStore
+  sessions: Sessions
+  ui: { url: string; session: Session; preload: string }
+  openPrivateWindow(): void
+  /** Asks first when downloads would end with the window. */
+  mayClose(controller: BrowserController): boolean
+  clearData(command: CommandOf<'data.clear'>): Promise<void>
+  quit(): void
+}
