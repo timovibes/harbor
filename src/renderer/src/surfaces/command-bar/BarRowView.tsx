@@ -1,6 +1,6 @@
-import { displayUrl, hostOf, SEARCH_ENGINES } from '@shared/address'
+import { displayUrl, hostOf, SEARCH_ENGINES, searchQueryOf } from '@shared/address'
 import type { SearchEngineId } from '@shared/types'
-import { Globe, Search } from 'lucide-react'
+import { Globe, History, Search } from 'lucide-react'
 import type { MouseEvent, ReactNode } from 'react'
 import { tabTitle } from '../../store'
 import { Favicon, Kbd } from '../../ui'
@@ -66,12 +66,17 @@ function contentOf(row: BarRow, engine: SearchEngineId, icons: Map<string, strin
       return { icon: <Search size={16} />, title: row.text, detail: searchWith }
     case 'suggestion':
       return { icon: <Search size={16} />, title: row.text }
-    case 'history':
+    case 'history': {
+      const search = searchQueryOf(row.entry.url)
+      if (search) {
+        return { icon: <History size={16} />, title: search.query, detail: searchWith }
+      }
       return {
         icon: siteIcon(row.entry.url, icons) ?? <Favicon src={null} url={row.entry.url} />,
         title: row.entry.title || displayUrl(row.entry.url),
         detail: displayUrl(row.entry.url)
       }
+    }
     case 'tab':
       return {
         icon: <Favicon src={row.tab.favicon} url={row.tab.url} />,

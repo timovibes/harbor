@@ -1,3 +1,4 @@
+import { searchQueryOf } from '@shared/address'
 import { type Id, type SearchEngineId, type Snapshot, SPLIT_LIMIT, type Tab } from '@shared/types'
 import { visibleTabs } from '@shared/workspace'
 import { activeSpace, send, useSnapshot } from '../../store'
@@ -11,6 +12,8 @@ interface Context {
   engine: SearchEngineId
   /** Set while editing the address of a tab: opening something then replaces its page. */
   editedTabId: Id | null
+  /** The empty tab whose start page this is. What opens takes its place. */
+  emptyTabId: Id | null
 }
 
 export function openRow(row: Row<BarAction>, how: OpenMode, context: Context): void {
@@ -20,19 +23,23 @@ export function openRow(row: Row<BarAction>, how: OpenMode, context: Context): v
     case 'search':
     case 'suggestion':
       return openInput(searchUrl(row.text, context.engine), how, context)
-    case 'history':
-      return openInput(row.entry.url, how, context)
+    case 'history': {
+      // Looking for the same thing again uses the search engine chosen now, not the one from back then.
+      const search = searchQueryOf(row.entry.url)
+      return openInput(search ? searchUrl(search.query, context.engine) : row.entry.url, how, context)
+    }
     case 'tab':
-      return openTab(row.tab, how)
+      return openTab(row.tab, how, context)
     case 'action':
       return row.action.run()
   }
 }
 
-function openTab(tab: Tab, how: OpenMode): void {
+function openTab(tab: Tab, how: OpenMode, { emptyTabId }: Context): void {
   const snapshot = useSnapshot.getState().snapshot
   const beside = how === 'split' && snapshot && hasRoomBeside(snapshot) && isInReach(tab, snapshot)
-  send(beside ? { type: 'split.add', tabId: tab.id } : { type: 'tab.activate', tabId: tab.id })
+  send(beside && !emptyTabId ? { type: 'split.add', tabId: tab.id } : { type: 'tab.activate', tabId: tab.id })
+  if (emptyTabId) send({ type: 'tab.close', tabId: emptyTabId })
 }
 
 /** A split only shows tabs of its own space and favorites of that space's profile. */
@@ -41,9 +48,10 @@ function isInReach(tab: Tab, snapshot: Snapshot): boolean {
   return tab.section === 'favorite' ? tab.profileId === space.profileId : tab.spaceId === space.id
 }
 
-function openInput(input: string, how: OpenMode, { editedTabId }: Context): void {
+function openInput(input: string, how: OpenMode, { editedTabId, emptyTabId }: Context): void {
   const snapshot = useSnapshot.getState().snapshot
   if (how === 'background') send({ type: 'tab.open', input, background: true })
+  else if (emptyTabId) send({ type: 'tab.navigate', tabId: emptyTabId, input })
   else if (how === 'split' && snapshot && hasRoomBeside(snapshot)) openBeside(input, snapshot)
   else if (how === 'here' && editedTabId) send({ type: 'tab.navigate', tabId: editedTabId, input })
   else send({ type: 'tab.open', input })

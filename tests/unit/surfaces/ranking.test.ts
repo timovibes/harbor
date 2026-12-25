@@ -1,6 +1,6 @@
 import { displayUrl } from '@shared/address'
 import { describe, expect, test } from 'vitest'
-import { completeHost, type KnownSite } from '../../../src/renderer/src/surfaces/ranking'
+import { completeHost, type KnownSite, withoutRepeats } from '../../../src/renderer/src/surfaces/ranking'
 
 const sites = (...urls: string[]): KnownSite[] => urls.map((url) => ({ url, address: displayUrl(url) }))
 
@@ -44,5 +44,26 @@ describe('completeHost', () => {
     for (const typed of ['', 'www.', 'https://', 'example.com', 'example.com/pa', 'exam ple', 'about', 'nothing']) {
       expect(completeHost(typed, known), typed).toBeNull()
     }
+  })
+})
+
+describe('withoutRepeats', () => {
+  const visit = (url: string, title = '') => ({
+    entry: { url, title, visitedAt: 0, visitCount: 1 },
+    address: displayUrl(url)
+  })
+  const kept = (...args: Parameters<typeof withoutRepeats>): string[] =>
+    withoutRepeats(...args).map(({ entry }) => entry.url)
+
+  test('lists a search once, whatever was added to its address and whichever engine it was', () => {
+    const first = 'https://duckduckgo.com/?q=nba&ia=web'
+    const history = [visit(first), visit('https://duckduckgo.com/?q=NBA'), visit('https://www.google.com/search?q=nba')]
+    expect(kept(history)).toEqual([first])
+    expect(kept(history, [{ url: 'https://www.google.com/search?q=nba', title: '' }])).toEqual([])
+  })
+
+  test('takes the same path and title for the same page, but not another title', () => {
+    const urls = ['https://a.example/x?s=1', 'https://www.a.example/x?s=2', 'https://a.example/x?s=3']
+    expect(kept([visit(urls[0]!, 'X'), visit(urls[1]!, 'X'), visit(urls[2]!, 'Y')])).toEqual([urls[0], urls[2]])
   })
 })

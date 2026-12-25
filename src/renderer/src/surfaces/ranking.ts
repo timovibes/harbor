@@ -1,4 +1,4 @@
-import { isWebUrl } from '@shared/address'
+import { isWebUrl, searchQueryOf } from '@shared/address'
 import type { HistoryEntry, Id, Space, Tab } from '@shared/types'
 
 /** What the bar needs to know about an action to rank it. */
@@ -94,7 +94,10 @@ export function rank<A extends RankableAction>(input: RankInput<A>): Row<A>[] {
   const tabs = input.tabs.filter((candidate) => candidate.tab.id !== input.activeTabId)
   // A page that is already in the list as a tab, or as the first row, is not repeated.
   const listed = new Set(input.tabs.map((candidate) => candidate.address))
-  const history = input.history.filter(({ entry, address }) => !listed.has(address) && entry.url !== input.go?.url)
+  const history = withoutRepeats(
+    input.history.filter(({ entry, address }) => !listed.has(address) && entry.url !== input.go?.url),
+    [...input.tabs.map(({ tab }) => tab), ...(input.go?.search ? [{ url: input.go.url, title: '' }] : [])]
+  )
 
   if (!input.query.trim()) return [...rows, ...starters(input, tabs, history)]
 
@@ -130,6 +133,29 @@ export function rank<A extends RankableAction>(input: RankInput<A>): Row<A>[] {
     if (seen.size > MAX_SUGGESTIONS) break
   }
   return rows
+}
+
+/**
+ * Sites add tracking and state to an address, so one page can be in history many times. To people it is the same page
+ * when it has the same path and title, or shows results for the same search,
+ * whichever search engine it was.
+ */
+export function withoutRepeats(history: HistoryCandidate[], shown: Array<{ url: string; title: string }> = []): HistoryCandidate[] {
+  const seen = new Set(shown.map(pageKey))
+  return history.filter(({ entry }) => {
+    const key = pageKey(entry)
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
+function pageKey({ url, title }: { url: string; title: string }): string {
+  const search = searchQueryOf(url)
+  if (search) return `search ${search.query.toLowerCase()}`
+  if (!title || !isWebUrl(url)) return url
+  const { host, pathname } = new URL(url)
+  return `${host.replace(/^www\./, '')}${pathname} ${title}`
 }
 
 function starters<A extends RankableAction>(

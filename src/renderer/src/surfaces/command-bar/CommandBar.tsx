@@ -1,8 +1,9 @@
-import { displayUrl } from '@shared/address'
-import type { Snapshot } from '@shared/types'
+import { displayUrl, SEARCH_ENGINES } from '@shared/address'
+import type { Id, Snapshot } from '@shared/types'
+import { Search } from 'lucide-react'
 import { type ClipboardEvent, type KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { activeTab, send, tabTitle, useSnapshot, useUi } from '../../store'
-import { Kbd, Scrim } from '../../ui'
+import { activeTab, isEmptyTab, send, tabTitle, useSnapshot, useUi } from '../../store'
+import { Glass, Kbd, Scrim } from '../../ui'
 import { closeCommandBar } from '../close'
 import { type KnownSite, rank, type TabCandidate } from '../ranking'
 import { useKnownIcons } from '../useKnownIcons'
@@ -17,11 +18,34 @@ import './command-bar.css'
 export function CommandBar() {
   const mode = useUi((s) => s.commandBar)
   const snapshot = useSnapshot((s) => s.snapshot)
-  return mode && snapshot ? <OpenBar key={mode} editing={mode === 'editUrl'} snapshot={snapshot} /> : null
+  if (!mode || !snapshot) return null
+  const editing = mode === 'editUrl'
+  return (
+    <Scrim label={editing ? 'Edit the address' : 'New tab'} align="top" dim onClose={closeCommandBar}>
+      <SearchBar key={mode} editing={editing} snapshot={snapshot} onClose={closeCommandBar} />
+    </Scrim>
+  )
+}
+
+/** The box in the middle of the start page. It does all that the command bar does, with its results in a drop-down. */
+export function StartSearch({ snapshot, tabId }: { snapshot: Snapshot; tabId: Id | null }) {
+  // A new key is an empty box.
+  const [round, setRound] = useState(0)
+  return <SearchBar key={round} inPage emptyTabId={tabId} snapshot={snapshot} onClose={() => setRound(round + 1)} />
+}
+
+interface SearchBarProps {
+  editing?: boolean
+  /** Part of the start page, instead of floating over the window. */
+  inPage?: boolean
+  /** The empty tab that the start page is in. */
+  emptyTabId?: Id | null
+  snapshot: Snapshot
+  onClose(): void
 }
 
 function tabCandidates({ workspace, runtime }: Snapshot): TabCandidate[] {
-  return Object.values(workspace.tabs).map((tab) => ({
+  return Object.values(workspace.tabs).filter((tab) => !isEmptyTab(tab)).map((tab) => ({
     tab,
     title: tabTitle(tab),
     address: displayUrl(tab.url),
@@ -30,7 +54,7 @@ function tabCandidates({ workspace, runtime }: Snapshot): TabCandidate[] {
   }))
 }
 
-function OpenBar({ editing, snapshot }: { editing: boolean; snapshot: Snapshot }) {
+function SearchBar({ editing = false, inPage = false, emptyTabId = null, snapshot, onClose }: SearchBarProps) {
   const current = activeTab(snapshot)
   const currentId = current?.id ?? null
   // Both belong to the tab the bar was opened for, whatever is in front by the time Enter is pressed.
@@ -38,10 +62,9 @@ function OpenBar({ editing, snapshot }: { editing: boolean; snapshot: Snapshot }
   const [initial] = useState(editing ? (current?.url ?? '') : '')
   const isStale = editing && currentId !== editedTabId
   useEffect(() => {
-    if (isStale) closeCommandBar()
-  }, [isStale])
+    if (isStale) onClose()
+  }, [isStale, onClose])
   const { settings, workspace } = snapshot
-  const icons = useKnownIcons()
   const listId = useId()
 
   const tabs = useMemo(() => tabCandidates(snapshot).filter(({ tab }) => tab.id !== snapshot.peekTabId), [snapshot])
@@ -49,6 +72,7 @@ function OpenBar({ editing, snapshot }: { editing: boolean; snapshot: Snapshot }
 
   const [historyQuery, setHistoryQuery] = useState('')
   const history = useHistory(historyQuery)
+  const icons = useKnownIcons(useMemo(() => history.map(({ url }) => url), [history]))
   const historyCandidates = useMemo(() => history.map((entry) => ({ entry, address: displayUrl(entry.url) })), [history])
   const sites = useMemo(() => {
     const siteOf = ({ tab, address }: TabCandidate): KnownSite => ({ url: tab.url, address })
@@ -74,7 +98,9 @@ function OpenBar({ editing, snapshot }: { editing: boolean; snapshot: Snapshot }
   const isSearch = query !== '' && (destination(query, settings.searchEngine)?.search ?? false)
   const suggestions = useSuggestions(wantsSuggestions && isSearch ? query : null)
 
-  const rows: BarRow[] = rank({
+  // The start page has its own suggestions for before anything is typed.
+  const hasList = !inPage || query !== ''
+  const ranked: BarRow[] = rank({
     query,
     go: target && { input, ...target },
     searchInstead: completion && isSearch ? query : null,
@@ -86,6 +112,8 @@ function OpenBar({ editing, snapshot }: { editing: boolean; snapshot: Snapshot }
     expectSuggestions: wantsSuggestions && isSearch,
     actions
   })
+
+  const rows = hasList ? ranked : []
 
   // The choice follows the row, not its place, so results that arrive late cannot change what Enter does.
   const [chosen, setChosen] = useState<string | null>(null)
@@ -99,8 +127,8 @@ function OpenBar({ editing, snapshot }: { editing: boolean; snapshot: Snapshot }
   }, [selected])
 
   const open = (row: BarRow, how: OpenMode): void => {
-    closeCommandBar()
-    openRow(row, how, { engine: settings.searchEngine, editedTabId })
+    onClose()
+    openRow(row, how, { engine: settings.searchEngine, editedTabId, emptyTabId })
     // The keyboard goes to the page, not back to the button that opened the bar. If the row opened a panel or dialog,
     // main waits until that closes.
     send({ type: 'focus.page' })
@@ -130,73 +158,78 @@ function OpenBar({ editing, snapshot }: { editing: boolean; snapshot: Snapshot }
     else if (key === 'Enter') {
       const row = rows[selected]
       if (row) open(row, modeFor(event))
-    } else return
+    } else if (key === 'Escape' && inPage && value) onClose()
+    else return
     event.preventDefault()
   }
 
   return (
-    <Scrim label={editing ? 'Edit the address' : 'New tab'} align="top" dim onClose={closeCommandBar}>
-      <div className="command-bar">
-        <input
-          ref={ref}
-          className="command-bar-input"
-          role="combobox"
-          aria-label="Search or enter an address"
-          aria-expanded={rows.length > 0}
-          aria-controls={listId}
-          aria-activedescendant={selected >= 0 ? `${listId}-${selected}` : undefined}
-          aria-autocomplete="both"
-          placeholder="Search or enter an address"
-          value={value}
-          onChange={(event) => {
-            onInput(event)
-            byKeyboard.current = false
-            setChosen(null)
-            list.current?.scrollTo({ top: 0 })
-          }}
-          onSelect={onSelect}
-          onPaste={onPaste}
-          onKeyDown={onKeyDown}
-          onFocus={(event) => event.target.select()}
-          autoComplete="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          autoFocus
-        />
-        <ul ref={list} id={listId} className="command-bar-list" role="listbox" aria-label="Results">
-          {rows.map((row, index) => (
-            <BarRowView
-              key={row.id}
-              id={`${listId}-${index}`}
-              row={row}
-              selected={index === selected}
-              engine={settings.searchEngine}
-              icons={icons}
-              onPoint={() => {
-                if (index === selected) return
-                byKeyboard.current = false
-                setChosen(row.id)
-              }}
-              onOpen={(event) => open(row, event.button === 1 ? 'background' : modeFor(event))}
-            />
-          ))}
-        </ul>
-        <footer className="command-bar-keys" aria-hidden>
-          <span>
-            <Kbd keys="Enter" /> open
-          </span>
-          <span>
-            <Kbd keys="Ctrl+Enter" /> in the background
-          </span>
-          <span>
-            <Kbd keys="Shift+Enter" /> in a split
-          </span>
-        </footer>
-        <span className="sr-only" role="status">
-          {query && `${rows.length} ${rows.length === 1 ? 'result' : 'results'}`}
-        </span>
-      </div>
-    </Scrim>
+    <div className={inPage ? 'start-search' : 'command-bar'} data-open={hasList || undefined}>
+      {inPage && <Glass frost={9} />}
+      {inPage && <Search className="start-search-icon" size={22} aria-hidden />}
+      <input
+        ref={ref}
+        className="command-bar-input"
+        role="combobox"
+        aria-label="Search or enter an address"
+        aria-expanded={hasList && rows.length > 0}
+        aria-controls={listId}
+        aria-activedescendant={selected >= 0 ? `${listId}-${selected}` : undefined}
+        aria-autocomplete="both"
+        placeholder={`Search ${SEARCH_ENGINES[settings.searchEngine].name} or type an address`}
+        value={value}
+        onChange={(event) => {
+          onInput(event)
+          byKeyboard.current = false
+          setChosen(null)
+          list.current?.scrollTo({ top: 0 })
+        }}
+        onSelect={onSelect}
+        onPaste={onPaste}
+        onKeyDown={onKeyDown}
+        onFocus={(event) => event.target.select()}
+        autoComplete="off"
+        autoCapitalize="off"
+        spellCheck={false}
+        autoFocus
+      />
+      {hasList && (
+        <div className="command-bar-results">
+          <ul ref={list} id={listId} className="command-bar-list" role="listbox" aria-label="Results">
+            {rows.map((row, index) => (
+              <BarRowView
+                key={row.id}
+                id={`${listId}-${index}`}
+                row={row}
+                selected={index === selected}
+                engine={settings.searchEngine}
+                icons={icons}
+                onPoint={() => {
+                  if (index === selected) return
+                  byKeyboard.current = false
+                  setChosen(row.id)
+                }}
+                onOpen={(event) => open(row, event.button === 1 ? 'background' : modeFor(event))}
+              />
+            ))}
+          </ul>
+          <footer className="command-bar-keys" aria-hidden>
+            <span>
+              <Kbd keys="Enter" /> open
+            </span>
+            <span>
+              <Kbd keys="Ctrl+Enter" /> in the background
+            </span>
+            <span>
+              <Kbd keys="Shift+Enter" /> in a split
+            </span>
+          </footer>
+        </div>
+      )}
+      <span className="sr-only" role="status">
+        {query && `${rows.length} ${rows.length === 1 ? 'result' : 'results'}`}
+      </span>
+    </div>
   )
 }
 

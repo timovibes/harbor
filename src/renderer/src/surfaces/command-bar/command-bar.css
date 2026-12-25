@@ -2,7 +2,8 @@
   display: flex;
   flex-direction: column;
   width: min(680px, calc(100vw - 48px));
-  background: var(--surface);
+  background: var(--pop);
+  backdrop-filter: blur(24px) saturate(1.6);
   border-radius: var(--r-pop);
   box-shadow: var(--shadow-pop);
   overflow: hidden;
@@ -10,9 +11,10 @@
 }
 
 .command-bar-input {
+  width: 100%;
   flex: none;
-  height: 56px;
-  padding: 0 20px;
+  height: 60px;
+  padding: 0 22px;
   font-size: 17px;
   background: none;
   border: 0;
@@ -31,18 +33,18 @@
 /* A fixed height, so nothing moves while results come in. */
 .command-bar-list {
   height: min(376px, 52vh);
-  padding: 6px;
+  padding: 8px;
   overflow-y: auto;
-  scroll-padding: 6px;
+  scroll-padding: 8px;
 }
 
 .bar-row {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 40px;
+  height: 42px;
   padding: 0 12px;
-  font-size: 15px;
+  font-size: 14.5px;
   border-radius: var(--r-row);
   white-space: nowrap;
 }
