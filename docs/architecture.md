@@ -1,6 +1,6 @@
 # Harbor architecture
 
-Harbor is a sidebar-first Chromium browser: Electron, TypeScript (strict) and React. This document is the contract
+Harbor is a Chromium browser with its tabs in a sidebar or along the top: Electron, TypeScript (strict) and React. This document is the contract
 between its parts. The types in `src/shared/types.ts`, `src/shared/ipc.ts` and `src/main/services/types.ts` are the
 precise version of it.
 
@@ -40,8 +40,9 @@ opens something of Harbor's makes the page leave it.
 
 The UI view has a transparent background and covers the whole window. The renderer paints the sidebar and the frame,
 and leaves the content rectangle **transparent**, so when the UI is raised the page still shows through behind a dialog.
-Never paint an opaque background over the content area in overlay state. The empty state (no active tab) and the
-error page are drawn by the renderer inside the content rectangle; the tab's view is hidden while `runtime.error` is set.
+Never paint an opaque background over the content area in overlay state. The start page (an empty tab, or no active tab)
+and the error page are drawn by the renderer inside the content rectangle; the tab's view is hidden while `runtime.start` or
+`runtime.error` is set.
 
 The renderer measures the content rectangle and sends `layout.setContentRect`. Main and renderer both use
 `src/shared/layout.ts` to divide it between split panes, so the draggable gaps always line up with the views.
@@ -206,9 +207,9 @@ Session partitions: `persist:profile-<id>` for regular profiles, `private-<windo
 
 | Folder | Contents |
 | --- | --- |
-| `shell/` | `App`, sidebar, URL pill, favorites, pinned and today lists, folders, space switcher, content frame, split dividers, window controls |
-| `surfaces/` | Command bar, panels (history, downloads, archive, settings, shortcuts), dialogs, find bar, peek frame, permission prompts, toasts, error and empty pages |
-| `ui/` | Small shared pieces: Button, IconButton, Kbd, Switch, Select, TextField, Favicon, Tooltip, Scrim |
+| `shell/` | `App`, sidebar, the bar along the top (`top/`), title bar, URL pill, favorites, pinned and today lists, folders, space switcher, content frame, split dividers, window controls |
+| `surfaces/` | Command bar, panels (history, downloads, archive, settings, shortcuts), dialogs, find bar, peek frame, permission prompts, toasts, start page and error page |
+| `ui/` | Small shared pieces: Button, IconButton, Kbd, Switch, Select, TextField, Favicon, Scrim, Glass, Waves |
 | `styles/` | `tokens.css` (design tokens), `base.css`; each component has its own CSS file beside it |
 
 `shell/App.tsx` renders `<Surfaces />` from `surfaces/index.tsx`, and `<FindBar />` and `<ContentPages />` from the same
@@ -217,13 +218,17 @@ the content rectangle) instead of floating, so they need no overlay.
 
 ## Design
 
-Calm, tactile, quick. The window is one sheet of colour, the space's own two-hue gradient with a little grain, and the
-page sits on it as a rounded card with a soft shadow. The sidebar has no background of its own.
+Calm, tactile, quick. The window is a wallpaper of soft waves. The page sits on it as a rounded card, and the sidebar or
+the bar along the top floats on it as a pane of glass that bends what is behind its rim (`ui/Glass.tsx`).
 
-- Colour comes from the space. `themeVars(theme, dark)` in `ui/theme.ts` turns a `SpaceTheme` into CSS variables using
-  `oklch()`, with text contrast of at least 4.5:1 at every hue and intensity, light and dark.
-- Type: Instrument Sans Variable, bundled. 13px for lists, 15px in the command bar. No all-caps labels.
-- Rows are 34px high with 10px radius; the page card has 12px radius and an 8px margin.
+- Colour comes from the theme in `shared/themes.ts` that the settings name, or from the space when each has its own.
+  `themeVars(theme, dark)` in `ui/theme.ts` turns either into CSS variables using `oklch()`, with text contrast of at least 4.5:1 at every hue and intensity, light and dark.
+- Glass can only blur what the UI view paints itself. Web pages are other views, so whatever opens over one is nearly
+  solid (`--pop`), and is glass only while no page is showing.
+- The window buttons are always in the top right corner. When the sidebar or the top bar is hidden, the title bar keeps
+  the way back, the address and a button that shows it again.
+- Type: Inter Variable, bundled. 14px for lists, 17px in the command bar. No all-caps labels.
+- Rows are 38px high with 11px radius; the page card has 16px radius and a 12px margin.
 - Motion explains change: tabs slide to where they went, spaces swipe sideways, the command bar springs in under 200ms.
   Everything respects `prefers-reduced-motion`.
 - Keyboard first: visible focus rings, arrow keys in lists, Escape closes the top layer and returns focus to the page.

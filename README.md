@@ -1,11 +1,14 @@
 # Harbor
 
-Harbor is a desktop web browser that puts everything in a sidebar: tabs, spaces, favorites and folders on the left, the page on the right, nothing across the top. It runs pages in Chromium, through Electron.
+Harbor is a desktop web browser made of glass: a floating sidebar with your tabs, spaces, favorites and folders beside the page, or all of it in a bar along the top if you prefer. It runs pages in Chromium, through Electron.
 
 It is a personal project at version 0.1. It works, but it has had far less testing than a mainstream browser, so think twice before using it for banking. See [What it does not do](#what-it-does-not-do).
 
 ## Features
 
+- **Start page.** A search box, the sites you use most and the pages you had open last. The plus opens another one every time. Searches go to Google until you pick another search engine in Settings.
+- **Tabs on the side or along the top.** Switch in Settings, under Appearance.
+- **Themes.** Nine of them, each in dark and light, or separate colours for every space.
 - **Spaces.** Separate sets of tabs, each with its own name, icon and colours. A space can have its own profile, which means its own cookies and logins.
 - **Three kinds of tab.** Favorites are shared by every space of a profile. Pinned tabs stay put, can be grouped in folders and return to their home address when closed. The rest are archived after 12 hours without use (you can change this, or turn it off) and can be brought back from the archive.
 - **Command bar.** One field to open an address, search the web, switch to an open tab or find a page in your history.
@@ -108,7 +111,7 @@ They work wherever the keyboard focus is, including inside a page.
 ## Privacy
 
 - Harbor has no accounts, no sync and no telemetry.
-- Everything it saves stays in `~/.config/Harbor` on your computer: open tabs, history, settings, permissions, cookies and the cache. None of it is encrypted by Harbor, so anyone who can read your files can read it.
+- Everything it saves stays in `~/.config/Harbor` on your computer: open tabs, history and the icons of the sites in it, settings, permissions, cookies and the cache. None of it is encrypted by Harbor, so anyone who can read your files can read it.
 - It makes a few requests of its own. It downloads filter lists for the blocker when it starts and about once a week after that, and it fetches the icons of pages you visit from those sites. The first time it runs, Chromium also downloads a spelling dictionary for your language from Google, and it can do so again for a new profile or private window.
 - What you type in the command bar stays on your computer until you press Enter, unless you turn on search suggestions, which send it to your search engine as you type. They are off by default and never used in private windows.
 - A private window keeps its tabs, history and cookies in memory and forgets them when you close it. Files you download from one stay, and the sites you visit and your network can still see you.
