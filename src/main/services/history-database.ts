@@ -27,6 +27,12 @@ const SCHEMA = `
   );
   CREATE INDEX IF NOT EXISTS visits_by_page ON visits (page_id, visited_at);
   CREATE INDEX IF NOT EXISTS visits_by_time ON visits (visited_at);
+
+  CREATE TABLE IF NOT EXISTS icons (
+    host TEXT PRIMARY KEY,
+    icon TEXT NOT NULL,
+    saved_at INTEGER NOT NULL
+  );
 `
 
 /** An open history file with its statements prepared once and reused. */

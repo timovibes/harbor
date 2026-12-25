@@ -1,6 +1,7 @@
 import type { Session, WebContents } from 'electron'
 import type {
-  DownloadItem, HistoryEntry, Id, PermissionRequest, SavedPermission, SearchEngineId, Settings, WorkspaceState
+  DownloadItem, HistoryEntry, Id, PermissionRequest, SavedPermission, SearchEngineId, Settings, TopSite,
+  WorkspaceState
 } from '@shared/types'
 
 /** Unsubscribes. */
@@ -23,6 +24,10 @@ export interface HistoryService {
   record(url: string, title: string): void
   updateTitle(url: string, title: string): void
   search(query: string, limit: number, offset?: number): HistoryEntry[]
+  topSites(limit: number): TopSite[]
+  /** Icons by host. They go when the last page of their site does. */
+  saveIcon(host: string, icon: string): void
+  icons(hosts: string[]): Record<string, string>
   delete(url: string): void
   /** Deletes visits at or after `since` (epoch ms); 0 deletes everything. */
   clear(since: number): void

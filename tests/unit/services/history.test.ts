@@ -168,3 +168,36 @@ describe('history', () => {
     history.close()
   })
 })
+
+describe('sites and their icons', () => {
+  it('lists the sites visited most, without results of a search', () => {
+    const history = createHistory(':memory:')
+    history.record('https://www.google.com/search?q=boats', 'boats')
+    history.record('https://b.example/', 'B')
+    for (let i = 0; i < 3; i++) history.record('https://www.a.example/page', 'Page')
+    history.record('https://a.example/', 'A')
+    expect(history.topSites(5)).toEqual([
+      { url: 'https://www.a.example/', title: 'A' },
+      { url: 'https://b.example/', title: 'B' }
+    ])
+    expect(history.topSites(1)).toHaveLength(1)
+  })
+
+  it('keeps the icon of a site for as long as it has pages', () => {
+    const history = createHistory(':memory:')
+    history.record('https://a.example/1', '')
+    history.record('https://a.example/2', '')
+    history.record('https://b.example/', '')
+    history.saveIcon('a.example', 'data:image/png;base64,old')
+    history.saveIcon('a.example', 'data:image/png;base64,a')
+    history.saveIcon('b.example', 'data:image/png;base64,b')
+    const icons = () => history.icons(['a.example', 'b.example', 'c.example', '__proto__'])
+    expect(icons()).toEqual({ 'a.example': 'data:image/png;base64,a', 'b.example': 'data:image/png;base64,b' })
+    history.delete('https://a.example/1')
+    expect(Object.keys(icons())).toEqual(['a.example', 'b.example'])
+    history.delete('https://a.example/2')
+    expect(Object.keys(icons())).toEqual(['b.example'])
+    history.clear(0)
+    expect(icons()).toEqual({})
+  })
+})

@@ -1,4 +1,5 @@
 import type { QueryMap, QueryName } from '@shared/ipc'
+import { hostOf } from '@shared/address'
 import { app } from 'electron'
 import type { BrowserController } from '../controller'
 import type { Query } from '../validate'
@@ -12,6 +13,10 @@ export function answerQuery(c: BrowserController, query: Query): Answer | Promis
       return c.snapshot()
     case 'history.search':
       return services.history.search(query.args.query, query.args.limit, query.args.offset)
+    case 'sites.top':
+      return c.isPrivate ? [] : services.history.topSites(query.args.limit)
+    case 'icons.get':
+      return iconsFor(c, query.args.hosts)
     case 'suggest.search': {
       const { searchSuggestions, searchEngine } = settings.get()
       return c.isPrivate || !searchSuggestions ? [] : services.suggest.suggest(query.args.query, searchEngine)
@@ -21,4 +26,16 @@ export function answerQuery(c: BrowserController, query: Query): Answer | Promis
     case 'app.info':
       return { version: app.getVersion(), electron: process.versions.electron, chrome: process.versions.chrome }
   }
+}
+
+/** Sites that history has no icon for can still have one in a tab, open or archived. */
+function iconsFor(c: BrowserController, hosts: string[]): Record<string, string> {
+  const icons = c.app.services.history.icons(hosts)
+  const missing = new Set(hosts.filter((host) => !Object.hasOwn(icons, host)))
+  if (missing.size === 0) return icons
+  for (const { url, favicon } of [...Object.values(c.state.tabs), ...c.state.archive]) {
+    const host = hostOf(url)
+    if (favicon && missing.delete(host)) icons[host] = favicon
+  }
+  return icons
 }

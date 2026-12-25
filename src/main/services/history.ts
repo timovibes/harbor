@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, rmSync } from 'node:fs'
 import { dirname } from 'node:path'
-import type { HistoryEntry } from '@shared/types'
+import { hostOf, isSearchHost } from '@shared/address'
+import type { HistoryEntry, TopSite } from '@shared/types'
 import { moveAside } from './files'
 import { HistoryDatabase, isCorruption } from './history-database'
 import { plainText } from './plain-text'
@@ -10,6 +11,9 @@ const MAX_URL_LENGTH = 8192
 const MAX_TITLE_LENGTH = 512
 const MAX_QUERY_WORDS = 8
 const MAX_RESULTS = 500
+const MAX_ICONS = 1000
+/** How many of the best pages are looked at to find the best sites. */
+const TOP_PAGES = 1000
 
 /** A visit counts half as much after this long. */
 const HALF_LIFE = 14 * 24 * 60 * 60 * 1000
@@ -121,6 +125,14 @@ export function createHistory(file: string): HistoryService {
     }
   }
 
+  /** An icon says that its site was visited, so it must not outlive the site's pages. */
+  function dropUnusedIcons(db: HistoryDatabase): void {
+    const hosts = new Set(db.prepare('SELECT url FROM pages').all().map((page) => hostOf(page.url as string)))
+    for (const { host } of db.prepare('SELECT host FROM icons').all()) {
+      if (!hosts.has(host as string)) db.prepare('DELETE FROM icons WHERE host = ?').run(host as string)
+    }
+  }
+
   return {
     record(rawUrl, rawTitle) {
       const url = historyUrl(rawUrl)
@@ -177,11 +189,51 @@ export function createHistory(file: string): HistoryService {
       )
     },
 
+    topSites(limit) {
+      return run<TopSite[]>((db) => {
+        const sites = new Map<string, TopSite>()
+        const pages = db.prepare('SELECT url, title FROM pages ORDER BY score DESC, last_visit DESC LIMIT ?').all(TOP_PAGES)
+        for (const page of pages) {
+          const { host, origin, pathname, search } = new URL(page.url as string)
+          const site = host.replace(/^www\./, '')
+          const isFront = pathname === '/' && search === ''
+          // Results pages and what comes with them say what was looked for, not that the search engine is a favourite.
+          if (isSearchHost(host) && !isFront) continue
+          const known = sites.get(site)
+          if (!known) sites.set(site, { url: `${origin}/`, title: isFront ? (page.title as string) : '' })
+          else if (isFront && !known.title) known.title = page.title as string
+        }
+        return [...sites.values()].slice(0, wholeNumber(limit, MAX_RESULTS))
+      }, [])
+    },
+
+    saveIcon(host, icon) {
+      run((db) => {
+        db.prepare('INSERT OR REPLACE INTO icons (host, icon, saved_at) VALUES (?, ?, ?)').run(host, icon, Date.now())
+        db.prepare(
+          'DELETE FROM icons WHERE host IN (SELECT host FROM icons ORDER BY saved_at DESC LIMIT -1 OFFSET ?)'
+        ).run(MAX_ICONS)
+      }, undefined)
+    },
+
+    icons(hosts) {
+      return run<Record<string, string>>((db) => {
+        const find = db.prepare('SELECT icon FROM icons WHERE host = ?')
+        return Object.fromEntries(
+          [...new Set(hosts)].flatMap((host) => {
+            const icon = find.get(host)?.icon
+            return typeof icon === 'string' ? [[host, icon]] : []
+          })
+        )
+      }, {})
+    },
+
     delete(rawUrl) {
       const url = historyUrl(rawUrl)
       if (!url) return
       run((db) => {
         db.prepare('DELETE FROM pages WHERE url = ?').run(url)
+        dropUnusedIcons(db)
         db.truncateLog()
       }, undefined)
     },
@@ -192,11 +244,13 @@ export function createHistory(file: string): HistoryService {
           if (since <= 0) {
             db.prepare('DELETE FROM visits').run()
             db.prepare('DELETE FROM pages').run()
+            db.prepare('DELETE FROM icons').run()
             return
           }
           const affected = db.prepare('SELECT id FROM pages WHERE last_visit >= ?').all(since)
           db.prepare('DELETE FROM visits WHERE visited_at >= ?').run(since)
           for (const page of affected) recalculate(db, page.id as number)
+          dropUnusedIcons(db)
         })
         db.truncateLog()
       }, undefined)
