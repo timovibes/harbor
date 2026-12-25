@@ -1,5 +1,6 @@
 import { SEARCH_ENGINES } from '@shared/address'
 import type { Command, CommandOf, CommandType, DropTarget, QueryMap, QueryName } from '@shared/ipc'
+import { isThemeChoice } from '@shared/themes'
 import { SPLIT_LIMIT, type Settings, type SpaceTheme } from '@shared/types'
 
 /**
@@ -88,6 +89,9 @@ const theme = object<SpaceTheme>({
 const icon = text(64)
 
 const settings = object<Partial<Settings>>({
+  tabLayout: optional(oneOf('side', 'top')),
+  theme: optional((value) => (isThemeChoice(value) ? value : INVALID)),
+  appearance: optional(oneOf('auto', 'light', 'dark')),
   searchEngine: optional(oneOf(...(Object.keys(SEARCH_ENGINES) as Array<keyof typeof SEARCH_ENGINES>))),
   searchSuggestions: optional(flag),
   blockTrackers: optional(flag),
@@ -193,6 +197,8 @@ const COMMANDS: { [T in CommandType]: Shape<Omit<CommandOf<T>, 'type'>> } = {
 const QUERIES: { [N in QueryName]: Shape<QueryMap[N]['args']> } = {
   'snapshot.get': {},
   'history.search': { query: text(1000), limit: integer(1, 1000), offset: optional(integer(0, 10_000_000)) },
+  'sites.top': { limit: integer(1, 50) },
+  'icons.get': { hosts: list(name, 1000) },
   'suggest.search': { query: text(1000) },
   'permissions.saved': {},
   'app.info': {}

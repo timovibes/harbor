@@ -1001,3 +1001,12 @@ describe('sanitizeWorkspace', () => {
     expect(s.profiles.map((profile) => profile.id)).toEqual(['p', 'work'])
   })
 })
+
+describe('tabs in a row along the top', () => {
+  it('puts new tabs last', () => {
+    const ctx: Ctx = Object.assign(testCtx(), { newTabsLast: true })
+    const first = addTab(createWorkspace(ctx), { url: 'https://a.example/' }, ctx)
+    const second = addTab(first.state, { url: 'https://b.example/' }, ctx)
+    expect(second.state.spaces[0]!.today).toEqual([first.tabId, second.tabId])
+  })
+})

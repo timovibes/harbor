@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { displayUrl, hostOf, isWebUrl, resolveInput, SEARCH_ENGINES, splitHost } from '@shared/address'
+import { displayUrl, hostOf, isWebUrl, resolveInput, SEARCH_ENGINES, searchQueryOf, splitHost } from '@shared/address'
 
 const resolve = (input: string): string => resolveInput(input, 'duckduckgo')
 const queryOf = (url: string): string | null => {
@@ -197,4 +197,14 @@ describe('splitHost', () => {
       expect(splitHost(host)).toEqual({ subdomain: '', domain: host })
     }
   )
+})
+
+describe('searchQueryOf', () => {
+  it('reads what was searched for, on results pages only', () => {
+    expect(searchQueryOf('https://www.google.com/search?q=tide+tables&hl=en')).toEqual({ engine: 'google', query: 'tide tables' })
+    expect(searchQueryOf('https://duckduckgo.com/?q=nba&ia=web')).toEqual({ engine: 'duckduckgo', query: 'nba' })
+    for (const url of ['https://www.google.com/', 'https://www.google.com/maps?q=x', 'https://a.example/search?q=x', '']) {
+      expect(searchQueryOf(url), url).toBeNull()
+    }
+  })
 })

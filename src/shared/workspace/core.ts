@@ -3,6 +3,8 @@ import type { Id, Space, Split, Tab, WorkspaceState } from '../types'
 export interface Ctx {
   now: number
   newId: () => Id
+  /** Where a new tab goes when it was not opened from another one: at the end of today instead of the start. */
+  newTabsLast?: boolean
 }
 
 /**

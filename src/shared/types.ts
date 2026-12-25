@@ -3,6 +3,8 @@
  * the renderer receives read-only snapshots and sends Commands (see ipc.ts).
  */
 
+import type { ThemeChoice } from './themes'
+
 export type Id = string
 
 /** A separate cookie jar / login identity. Maps to an Electron session partition. */
@@ -40,7 +42,7 @@ export interface Space {
   theme: SpaceTheme
   profileId: Id
   pinned: PinnedNode[]
-  /** Unpinned tabs, newest first. These auto-archive. */
+  /** Unpinned tabs. A new one goes first in the sidebar, and last in a row along the top. These auto-archive. */
   today: Id[]
   activeTabId: Id | null
 }
@@ -114,11 +116,18 @@ export interface TabRuntime {
   /** Trackers and ads blocked on the current page. */
   blocked: number
   error: { code: number; description: string; url: string } | null
+  /** An empty tab, where Harbor draws its start page. */
+  start: boolean
 }
 
 export type SearchEngineId = 'duckduckgo' | 'google' | 'bing' | 'brave' | 'startpage'
 
 export interface Settings {
+  /** Tabs in a sidebar, or in a row along the top. */
+  tabLayout: 'side' | 'top'
+  theme: ThemeChoice
+  /** Not used while every space has colours of its own, which include this. */
+  appearance: SpaceTheme['mode']
   searchEngine: SearchEngineId
   /** Sends keystrokes from the command bar to the search engine. Off by default. */
   searchSuggestions: boolean
@@ -128,26 +137,37 @@ export interface Settings {
   /** Minutes before a background tab's web view is unloaded. 0 = never. */
   sleepAfterMinutes: 0 | 15 | 60 | 240
   sidebarWidth: number
+  /** Also hides the bar along the top, when the tabs are there. */
   sidebarHidden: boolean
   askWhereToSave: boolean
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  searchEngine: 'duckduckgo',
+  tabLayout: 'side',
+  theme: 'glass',
+  appearance: 'dark',
+  searchEngine: 'google',
   searchSuggestions: false,
   blockTrackers: true,
   archiveAfterHours: 12,
   sleepAfterMinutes: 60,
-  sidebarWidth: 248,
+  sidebarWidth: 272,
   sidebarHidden: false,
   askWhereToSave: false
 }
 
-export const SIDEBAR_MIN = 200
+export const SIDEBAR_MIN = 228
 export const SIDEBAR_MAX = 420
 export const ARCHIVE_LIMIT = 500
 export const FAVORITES_LIMIT = 12
 export const SPLIT_LIMIT = 3
+
+/** A site the user visits often. */
+export interface TopSite {
+  /** The front page. */
+  url: string
+  title: string
+}
 
 export interface HistoryEntry {
   url: string

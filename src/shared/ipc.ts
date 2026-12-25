@@ -1,4 +1,4 @@
-import type { FindResult, HistoryEntry, Id, PinnedNode, Rect, SavedPermission, Settings, Snapshot, SpaceTheme, TabSection } from './types'
+import type { FindResult, HistoryEntry, Id, PinnedNode, Rect, SavedPermission, Settings, Snapshot, SpaceTheme, TabSection, TopSite } from './types'
 
 /**
  * Three channels, all typed here:
@@ -120,6 +120,10 @@ export interface QueryMap {
   'snapshot.get': { args: Record<string, never>; result: Snapshot }
   /** Frecency-ranked. Empty query = most recent first. */
   'history.search': { args: { query: string; limit: number; offset?: number }; result: HistoryEntry[] }
+  /** The sites visited most, best first, without search engines. [] in a private window. */
+  'sites.top': { args: { limit: number }; result: TopSite[] }
+  /** Icons by host, as data: URLs. Hosts without one are left out. */
+  'icons.get': { args: { hosts: string[] }; result: Record<string, string> }
   /** Search-engine suggestions; [] when the setting is off or the window is private. */
   'suggest.search': { args: { query: string }; result: string[] }
   /** Sorted by origin. [] in a private window. */

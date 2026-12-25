@@ -21,6 +21,7 @@ const VALID: Command[] = [
   { type: 'tab.zoom', tabId: 't', direction: 'reset' },
   { type: 'tab.cycle', delta: -1 },
   { type: 'archive.restoreLast' },
+  { type: 'settings.update', patch: { tabLayout: 'top', theme: 'spaces', appearance: 'auto' } },
   { type: 'folder.create', spaceId: 's', name: 'Recipes', tabIds: ['a', 'b'] },
   { type: 'space.create', name: 'Work', icon: '👩🏽‍💻', theme, newProfileName: 'Work' },
   { type: 'space.update', spaceId: 's', patch: { theme } },

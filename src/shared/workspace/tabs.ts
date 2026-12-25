@@ -42,7 +42,7 @@ export function addTab(s: WorkspaceState, input: NewTab, ctx: Ctx): { state: Wor
   const target =
     after && inSameList(after, section, space.id, own(s.tabs, input.afterTabId!)!.profileId === space.profileId)
       ? { ...after, index: after.index + 1 }
-      : endOf(section, space.id)
+      : endOf(section, space.id, ctx.newTabsLast)
 
   const state = place({ ...s, tabs: { ...s.tabs, [tab.id]: tab } }, tab, target)
   return { state: (input.activate ?? true) ? activateTab(state, tab.id, ctx) : state, tabId: tab.id }
@@ -51,11 +51,11 @@ export function addTab(s: WorkspaceState, input: NewTab, ctx: Ctx): { state: Wor
 const inSameList = (at: DropTarget, section: TabSection, spaceId: Id, sameProfile: boolean): boolean =>
   at.section === section && (at.section === 'favorite' ? sameProfile : at.spaceId === spaceId)
 
-/** Where a tab lands when nobody said where: the end of favorites or pinned, the top of today. */
-function endOf(section: TabSection, spaceId: Id): DropTarget {
+/** Where a tab lands when nobody said where: the end of favorites or pinned, and by default the top of today. */
+function endOf(section: TabSection, spaceId: Id, newTabsLast = false): DropTarget {
   if (section === 'favorite') return { section, index: Infinity }
   if (section === 'pinned') return { section, spaceId, folderId: null, index: Infinity }
-  return { section, spaceId, index: 0 }
+  return { section, spaceId, index: newTabsLast ? Infinity : 0 }
 }
 
 /** Only pinned and favorite tabs have a home URL, and always have one, so other changes to it are ignored. */

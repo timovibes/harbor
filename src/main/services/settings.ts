@@ -1,7 +1,9 @@
 import { SEARCH_ENGINES } from '@shared/address'
+import { isThemeChoice } from '@shared/themes'
 import { DEFAULT_SETTINGS, SIDEBAR_MAX, SIDEBAR_MIN, type Settings } from '@shared/types'
 
 const ARCHIVE_HOURS: ReadonlyArray<Settings['archiveAfterHours']> = [0, 12, 24, 168]
+const APPEARANCES: ReadonlyArray<Settings['appearance']> = ['dark', 'light', 'auto']
 const SLEEP_MINUTES: ReadonlyArray<Settings['sleepAfterMinutes']> = [0, 15, 60, 240]
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -18,6 +20,9 @@ export function sanitizeSettings(raw: unknown): Settings {
   const width = input.sidebarWidth
 
   return {
+    tabLayout: input.tabLayout === 'top' ? 'top' : DEFAULT_SETTINGS.tabLayout,
+    theme: isThemeChoice(input.theme) ? input.theme : DEFAULT_SETTINGS.theme,
+    appearance: APPEARANCES.find((mode) => mode === input.appearance) ?? DEFAULT_SETTINGS.appearance,
     searchEngine:
       typeof engine === 'string' && Object.hasOwn(SEARCH_ENGINES, engine)
         ? (engine as Settings['searchEngine'])

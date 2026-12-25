@@ -212,3 +212,19 @@ function decodePunycode(input: string): string | null {
   }
   return String.fromCodePoint(...output)
 }
+
+const ENGINE_URLS = (Object.keys(SEARCH_ENGINES) as SearchEngineId[]).map((engine) => {
+  const { host, pathname, searchParams } = new URL(SEARCH_ENGINES[engine].search)
+  const [parameter] = [...searchParams].find(([, value]) => value === '{q}')!
+  return { engine, host, pathname, parameter }
+})
+
+export const isSearchHost = (host: string): boolean => ENGINE_URLS.some((candidate) => candidate.host === host)
+
+/** What was searched for when the URL is a page of search results, or null for any other page. */
+export function searchQueryOf(url: string): { engine: SearchEngineId; query: string } | null {
+  const parsed = parseUrl(url)
+  const found = ENGINE_URLS.find(({ host, pathname }) => host === parsed?.host && pathname === parsed.pathname)
+  const query = found && parsed?.searchParams.get(found.parameter)?.trim()
+  return found && query ? { engine: found.engine, query } : null
+}

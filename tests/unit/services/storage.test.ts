@@ -162,6 +162,9 @@ describe('sanitizeSettings', () => {
   it('replaces anything invalid and drops unknown keys', () => {
     expect(
       sanitizeSettings({
+        tabLayout: 'left',
+        theme: 'constructor',
+        appearance: 1,
         searchEngine: 'constructor',
         searchSuggestions: 'yes',
         archiveAfterHours: 13,
@@ -177,6 +180,9 @@ describe('sanitizeSettings', () => {
   it('keeps valid values, zero and false included', () => {
     const settings = {
       ...DEFAULT_SETTINGS,
+      tabLayout: 'top',
+      theme: 'spaces',
+      appearance: 'auto',
       searchEngine: 'brave',
       blockTrackers: false,
       archiveAfterHours: 0,
