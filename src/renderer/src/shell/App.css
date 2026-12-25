@@ -1,0 +1,10 @@
+.window {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* A drag region swallows pointer events, so there are none while something is being dragged. */
+.window[data-dragging] * {
+  -webkit-app-region: no-drag !important;
+}

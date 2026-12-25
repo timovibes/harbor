@@ -1,0 +1,55 @@
+import { MotionConfig } from 'motion/react'
+import type { CSSProperties } from 'react'
+import { useSnapshot, useUi } from '../store'
+import { ContentPages, FindBar, PermissionBar, Surfaces } from '../surfaces'
+import { SignInDialog } from '../surfaces/dialogs/SignInDialog'
+import './App.css'
+import { Backdrop } from './Backdrop'
+import { ContentFrame } from './content/ContentFrame'
+import { DragLayer } from './drag/DragLayer'
+import { useDrag } from './drag/dragStore'
+import { useSnap } from './selectors'
+import { useShell } from './shellStore'
+import { Sidebar } from './sidebar/Sidebar'
+import { useFollowActiveSpace } from './spaces/useFollowActiveSpace'
+import { useDocumentTheme } from './useDocumentTheme'
+import { useOverlay } from './useOverlay'
+import { useReturnFocus } from './useReturnFocus'
+
+export function App() {
+  const ready = useSnapshot((s) => s.snapshot !== null)
+  return ready ? <Window /> : null
+}
+
+function Window() {
+  useDocumentTheme()
+  useFollowActiveSpace()
+  useOverlay()
+  useReturnFocus()
+  const savedWidth = useSnap((s) => s.settings.sidebarWidth)
+  const draftWidth = useShell((s) => s.draftWidth)
+  const hidden = useSnap((s) => s.settings.sidebarHidden)
+  const peeking = useUi((s) => s.sidebarPeek)
+  const dragging = useDrag((s) => s.item !== null)
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div
+        className="window"
+        data-sidebar={hidden ? (peeking ? 'peek' : 'hidden') : 'docked'}
+        data-resizing={draftWidth !== null || undefined}
+        data-dragging={dragging || undefined}
+        style={{ '--sidebar': `${draftWidth ?? savedWidth}px` } as CSSProperties}
+      >
+        <Backdrop />
+        <Sidebar />
+        <ContentFrame bars={[<PermissionBar key="permission" />, <FindBar key="find" />]}>
+          <ContentPages />
+        </ContentFrame>
+        <DragLayer />
+        <Surfaces />
+        <SignInDialog />
+      </div>
+    </MotionConfig>
+  )
+}

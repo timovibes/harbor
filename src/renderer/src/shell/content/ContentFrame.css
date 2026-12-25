@@ -1,0 +1,25 @@
+.content-frame {
+  position: absolute;
+  inset: 8px 8px 8px var(--sidebar);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: left 280ms var(--ease-out);
+}
+
+[data-sidebar='hidden'] .content-frame,
+[data-sidebar='peek'] .content-frame {
+  left: 8px;
+}
+
+[data-resizing] .content-frame {
+  transition: none;
+}
+
+/* Never painted: the web page shows through here. */
+.content {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: var(--r-card);
+}
