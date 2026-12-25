@@ -66,9 +66,15 @@ export function handleUiAction(event: Extract<UiEvent, { type: 'ui' }>): void {
   const set = useUi.setState
   switch (event.action) {
     case 'commandBar.newTab':
-      return set({ commandBar: 'newTab', panel: null, dialog: null })
-    case 'commandBar.editUrl':
-      return set({ commandBar: 'editUrl', panel: null, dialog: null })
+    case 'commandBar.editUrl': {
+      const { snapshot } = useSnapshot.getState()
+      const isStart = snapshot !== null && isStartPage(snapshot)
+      set({ panel: null, dialog: null, commandBar: null })
+      if (!isStart) return set({ commandBar: event.action === 'commandBar.editUrl' ? 'editUrl' : 'newTab' })
+      // The start page has a box of its own, and over an empty tab "new tab" can only mean another one.
+      if (event.action === 'commandBar.newTab') return send({ type: 'tab.open', input: '' })
+      return document.querySelector<HTMLInputElement>('.start-page[data-active] input')?.focus()
+    }
     case 'find.open':
       return openFind()
     case 'sidebar.toggle': {
@@ -104,7 +110,7 @@ function openFind(): void {
     const search = front?.querySelector<HTMLInputElement>('.panel-tools input')
     search?.focus()
     search?.select()
-  } else if (snapshot && activeTab(snapshot)) useUi.setState({ findOpen: true })
+  } else if (snapshot && !isStartPage(snapshot)) useUi.setState({ findOpen: true })
 }
 
 export const activeSpace = (s: Snapshot): Space =>
@@ -115,4 +121,13 @@ export const activeTab = (s: Snapshot): Tab | null => {
   return id ? (s.workspace.tabs[id] ?? null) : null
 }
 
-export const tabTitle = (t: Tab): string => t.customTitle || t.title || t.url || 'New tab'
+/** Whether the start page is in front: in an empty tab, or because there is no tab. */
+export const isStartPage = (s: Snapshot): boolean => {
+  const tab = activeTab(s)
+  return tab === null || (s.runtime[tab.id]?.start ?? false)
+}
+
+/** Tabs without an address, and so without anything to call them by. */
+export const isEmptyTab = (t: Tab): boolean => t.url === '' || t.url === 'about:blank'
+
+export const tabTitle = (t: Tab): string => t.customTitle || (isEmptyTab(t) ? 'New tab' : t.title || t.url)

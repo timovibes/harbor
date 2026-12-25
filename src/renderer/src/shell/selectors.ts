@@ -1,7 +1,10 @@
+import { spaceLook } from '@shared/themes'
 import type { Id, Snapshot, Space, SpaceTheme, Split, Tab, TabRuntime } from '@shared/types'
 import { splitOf } from '@shared/workspace'
+import { useMemo } from 'react'
 import { useShallow } from 'zustand/react/shallow'
-import { activeTab, useSnapshot } from '../store'
+import { activeTab, isStartPage, useSnapshot } from '../store'
+import { type Look, themeVars, useDark } from '../ui'
 
 /** Selects from the snapshot. Only for components below App, which renders nothing until the first one arrives. */
 export const useSnap = <T>(selector: (snapshot: Snapshot) => T): T =>
@@ -42,5 +45,20 @@ const rowStatus = (runtime: TabRuntime | undefined): RowStatus => ({
 })
 
 /** A private window is always dark and muted, so it cannot be mistaken for a regular one. */
-export const shownTheme = (isPrivate: boolean, theme: SpaceTheme): SpaceTheme =>
-  isPrivate ? { ...theme, intensity: 0.18, mode: 'dark' } : theme
+const PRIVATE: Look = { hueA: 285, hueB: 265, intensity: 0.12, mode: 'dark' }
+
+/** What a space is drawn with: the CSS variables, and whether they are dark. */
+export function useLook(own: SpaceTheme): { vars: Record<string, string>; dark: boolean } {
+  const isPrivate = useSnap((s) => s.private)
+  const theme = useSnap((s) => s.settings.theme)
+  const appearance = useSnap((s) => s.settings.appearance)
+  const look = useMemo(
+    () => (isPrivate ? PRIVATE : spaceLook(own, { theme, appearance })),
+    [isPrivate, own, theme, appearance]
+  )
+  const dark = useDark(look)
+  return useMemo(() => ({ vars: themeVars(look, dark), dark }), [look, dark])
+}
+
+/** No web page is on screen, so everything lies on the wallpaper. */
+export const showsOnlyStart = (s: Snapshot): boolean => isStartPage(s) && currentSplit(s) === null

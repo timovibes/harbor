@@ -2,6 +2,13 @@
   position: fixed;
   inset: 0;
   overflow: hidden;
+  /* Web pages are drawn by another view, which glass cannot blur, so what opens over them is nearly solid. */
+  --pop: color-mix(in oklab, var(--surface) 97%, transparent);
+}
+
+/* With only the wallpaper behind it, it can be real glass. */
+.window[data-bare] {
+  --pop: color-mix(in oklab, var(--surface) 80%, transparent);
 }
 
 /* A drag region swallows pointer events, so there are none while something is being dragged. */

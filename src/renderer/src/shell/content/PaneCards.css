@@ -1,7 +1,7 @@
 /* Positioned in window coordinates, like the web views they sit behind. */
 .pane-card {
   position: fixed;
-  border-radius: var(--r-card);
+  border-radius: var(--r-page);
   box-shadow: var(--shadow-card);
   pointer-events: none;
 }

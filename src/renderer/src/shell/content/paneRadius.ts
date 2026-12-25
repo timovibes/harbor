@@ -1,2 +1,2 @@
-/** Corner radius of web content. Matches --r-card, and is sent to main, which rounds the real views. */
-export const PANE_RADIUS = 12
+/** Corner radius of web content. Matches --r-page, and is sent to main, which rounds the real views. */
+export const PANE_RADIUS = 16

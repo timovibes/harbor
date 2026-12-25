@@ -10,7 +10,7 @@ export interface Pane {
   rect: Rect
   /** The tab with keyboard focus in a split, or the only tab. */
   active: boolean
-  /** False while Harbor draws something in the page's place, such as an error. */
+  /** False while Harbor draws something in the page's place, such as an error or the start page. */
   showsPage: boolean
 }
 
@@ -20,7 +20,7 @@ export function usePanes(): Pane[] {
   const split = useSnap(currentSplit)
   const activeId = useSnap((s) => activeTab(s)?.id ?? null)
   const withPage = useSnapShallow((s) =>
-    (split?.tabIds ?? (activeId ? [activeId] : [])).filter((id) => s.runtime[id] && !s.runtime[id].error)
+    (split?.tabIds ?? (activeId ? [activeId] : [])).filter((id) => s.runtime[id] && !s.runtime[id].error && !s.runtime[id].start)
   )
 
   return useMemo(() => {

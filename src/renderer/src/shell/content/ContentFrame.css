@@ -1,15 +1,26 @@
 .content-frame {
   position: absolute;
-  inset: 8px 8px 8px var(--sidebar);
+  inset: var(--title-bar) var(--gap) var(--gap) calc(var(--sidebar) + 2 * var(--gap));
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  transition: left 280ms var(--ease-out);
+  gap: 8px;
+  transition:
+    left 280ms var(--ease-out),
+    top 280ms var(--ease-out);
+}
+
+[data-tabs='top'] .content-frame {
+  top: calc(var(--top-bar) + 2 * var(--gap));
+  left: var(--gap);
 }
 
 [data-sidebar='hidden'] .content-frame,
 [data-sidebar='peek'] .content-frame {
-  left: 8px;
+  left: var(--gap);
+}
+
+[data-tabs='top']:is([data-sidebar='hidden'], [data-sidebar='peek']) .content-frame {
+  top: var(--title-bar);
 }
 
 [data-resizing] .content-frame {
@@ -21,5 +32,5 @@
   position: relative;
   flex: 1;
   min-height: 0;
-  border-radius: var(--r-card);
+  border-radius: var(--r-page);
 }
