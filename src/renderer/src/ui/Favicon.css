@@ -1,0 +1,18 @@
+.favicon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  border-radius: 22%;
+  object-fit: contain;
+}
+
+/* Many sites ship a black icon on transparency; a faint rim keeps it visible on a dark window. */
+[data-dark] img.favicon {
+  filter: drop-shadow(0 0 1px oklch(1 0 0 / 0.9));
+}
+
+.favicon-letter {
+  color: white;
+  font-weight: 650;
+  line-height: 1;
+}

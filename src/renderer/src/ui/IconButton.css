@@ -1,0 +1,26 @@
+.icon-button {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--ink-2);
+  -webkit-app-region: no-drag;
+  transition:
+    background-color 120ms,
+    color 120ms;
+}
+
+.icon-button:hover:not(:disabled) {
+  background: var(--row-hover);
+  color: var(--ink);
+}
+
+.icon-button:active:not(:disabled),
+.icon-button[data-active] {
+  background: var(--row-active);
+  color: var(--ink);
+}
+
+.icon-button:disabled {
+  opacity: 0.35;
+}
