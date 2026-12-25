@@ -90,7 +90,7 @@ test('malformed commands are dropped without harm', async ({ harbor, win, server
   const after = await win.snapshot()
   expect(harbor.running).toBe(true)
   expect(after.workspace).toEqual(before)
-  expect(after.settings).toMatchObject({ sidebarWidth: 248, searchEngine: 'duckduckgo' })
+  expect(after.settings).toMatchObject({ sidebarWidth: 272, searchEngine: 'google' })
   expect((await win.pageViews())[0]!.bounds.width).toBeGreaterThan(100)
 })
 

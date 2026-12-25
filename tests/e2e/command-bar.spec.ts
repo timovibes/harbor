@@ -81,7 +81,7 @@ test('words that are not an address become a search', async ({ win, server }) =>
   await win.press('Enter')
   const url = await win.waitFor('a search tab opens', ({ workspace }) =>
     Object.values(workspace.tabs).find(({ id }) => id !== tab.id)?.url)
-  expect(new URL(url).hostname).toMatch(/(^|\.)duckduckgo\.com$/)
+  expect(new URL(url).hostname).toMatch(/(^|\.)google\.com$/)
   expect(new URL(url).searchParams.get('q')).toBe('tide tables & times')
 })
 

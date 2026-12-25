@@ -16,12 +16,12 @@ test('the page fills the content card beside the sidebar', async ({ win, server 
   await win.open(server.url('/plain?title=page&colour=%23ff8800'))
   const [page] = await win.pageViews()
   const ui = (await win.views()).find((view) => view.isUi)!
-  expect(page!.bounds.x).toBeGreaterThanOrEqual(248)
+  expect(page!.bounds.x).toBeGreaterThanOrEqual(272)
   expect(page!.bounds.x + page!.bounds.width).toBeLessThanOrEqual(ui.bounds.width)
   expect(page!.bounds.y + page!.bounds.height).toBeLessThanOrEqual(ui.bounds.height)
 
   await win.send({ type: 'settings.update', patch: { sidebarWidth: 320 } })
-  await until('the page makes room', async () => (await win.pageViews())[0]!.bounds.x === page!.bounds.x + 72)
+  await until('the page makes room', async () => (await win.pageViews())[0]!.bounds.x === page!.bounds.x + 48)
   expect((await stat(await saveScreen(win, 'window'))).size).toBeGreaterThan(5000)
 })
 
