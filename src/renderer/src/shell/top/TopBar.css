@@ -1,0 +1,210 @@
+.top-bar {
+  right: var(--gap);
+  gap: 6px;
+  height: var(--top-bar);
+  padding: 8px 10px;
+}
+
+[data-sidebar='hidden'] .top-bar {
+  translate: 0 calc(-100% - 24px);
+}
+
+.top-row {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.top-row .nav-buttons {
+  flex: none;
+}
+
+.top-row .url-pill {
+  flex: 1;
+  height: 38px;
+}
+
+.top-row .private-note {
+  height: 30px;
+}
+
+.top-row .space-switcher {
+  flex: 0 1 auto;
+  max-width: 30%;
+}
+
+/* Tabs */
+
+.strip {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* The strip only takes the width of its tabs, which leaves a place to drag the window by. */
+.strip-tabs {
+  position: relative;
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+
+.strip .tab-list {
+  flex: 0 1 auto;
+  flex-direction: row;
+  gap: 4px;
+  min-width: 0;
+}
+
+.strip .tab-row,
+.strip .split-row {
+  flex: 0 1 210px;
+  width: 210px;
+  min-width: 92px;
+}
+
+.strip .split-row {
+  flex-basis: 300px;
+  width: 300px;
+  min-width: 150px;
+}
+
+.strip .tab-list:empty {
+  display: none;
+}
+
+/* A thin line between the kinds of tabs. */
+.strip .favorites::after,
+.strip [data-list='pinned']:not(:empty)::after {
+  content: '';
+  flex: none;
+  align-self: center;
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: var(--line);
+}
+
+.strip .favorites {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+
+.strip .favorite {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-row);
+  background: none;
+  box-shadow: none;
+}
+
+.strip .favorite:hover {
+  background: var(--row-hover);
+}
+
+.strip .favorite[data-current] {
+  background: var(--paper);
+  box-shadow: var(--shadow-row);
+}
+
+/* Room to drop the first favorite or pinned tab would push every tab aside at the start of a drag. The tab's menu can
+   do it too. */
+.strip :is(.favorites-empty, [data-list='pinned']:has(> .drop-here)) {
+  display: none;
+}
+
+.strip [data-list='pinned'] {
+  flex: none;
+}
+
+.strip [data-list='pinned'] .tab-row {
+  flex: none;
+  justify-content: center;
+  width: 38px;
+  min-width: 0;
+  padding: 0;
+}
+
+.strip [data-list='pinned'] .tab-row > :is(.tab-title, .tab-close, .tab-mark, .tab-audio) {
+  display: none;
+}
+
+.strip .folder {
+  flex: none;
+  flex-direction: row;
+  gap: 4px;
+}
+
+.strip .folder-header {
+  width: auto;
+  max-width: 150px;
+  gap: 6px;
+  padding: 0 10px 0 7px;
+}
+
+.strip .folder-count {
+  padding: 0;
+}
+
+.strip .folder-children {
+  padding: 0;
+}
+
+.strip .new-tab {
+  flex: none;
+  justify-content: center;
+  width: 38px;
+  padding: 0;
+}
+
+.strip .new-tab .tab-title {
+  display: none;
+}
+
+/* Without any tab it stands for the page that shows then. */
+.strip .new-tab[data-current] {
+  justify-content: flex-start;
+  width: 150px;
+  padding: 0 11px;
+}
+
+.strip .new-tab[data-current] .tab-title {
+  display: block;
+}
+
+/* The menu hangs from its button, over the page. */
+.top-bar .main-menu {
+  position: relative;
+}
+
+.top-bar .menu {
+  top: 46px;
+  right: 0;
+  bottom: auto;
+  left: auto;
+  width: 260px;
+  transform-origin: calc(100% - 14px) 0;
+}
+
+@media (width < 760px) {
+  .top-row .space-switcher {
+    display: none;
+  }
+}
+
+/* Without tabs in it, the list still has to be somewhere to drop one. It is the last, so nothing moves for it. */
+.window[data-dragging] .strip [data-list='today']:empty {
+  display: flex;
+  width: 60px;
+  height: 38px;
+}

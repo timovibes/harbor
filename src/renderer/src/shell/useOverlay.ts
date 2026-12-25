@@ -2,13 +2,17 @@ import { useEffect } from 'react'
 import { needsOverlay, send, useUi } from '../store'
 import { useDrag } from './drag/dragStore'
 import { useSnap } from './selectors'
+import { useShell } from './shellStore'
 
 /** Whether something of Harbor's own floats over the page and needs the pointer and keyboard. */
 function useFloating(): boolean {
   const floating = useUi(needsOverlay)
   const signingIn = useSnap((s) => s.signIn !== null)
+  const isTop = useSnap((s) => s.settings.tabLayout === 'top')
   const dragging = useDrag((s) => s.item !== null)
-  return floating || signingIn || dragging
+  // Under the bar along the top, the menu opens over the page.
+  const menuOverPage = useShell((s) => s.menuOpen) && isTop
+  return floating || signingIn || dragging || menuOverPage
 }
 
 /** Whether the UI view is above the pages. An open peek puts it there too, with only the peeked page on top. */

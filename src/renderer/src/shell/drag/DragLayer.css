@@ -21,8 +21,8 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  max-width: 220px;
-  height: 34px;
+  max-width: 230px;
+  height: 38px;
   padding: 0 12px 0 10px;
   border-radius: var(--r-row);
   background: var(--surface);
@@ -75,7 +75,7 @@
 .drop-box[data-split] {
   /* Above the page, below a floating sidebar. */
   z-index: 1;
-  border-radius: var(--r-card);
+  border-radius: var(--r-page);
   background: color-mix(in oklab, var(--accent) 22%, transparent);
   transition:
     left 160ms var(--ease-out),

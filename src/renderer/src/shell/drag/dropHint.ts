@@ -11,22 +11,33 @@ import type { DragItem, DropHint, SplitEdge } from './dragStore'
  *   data-list="favorite | pinned | folder | today"  on a container, with data-length and, for folders, data-folder
  *   data-index                                       on each of its direct children that is an item
  *   data-folder-header, data-space-icon              on the things a tab can be dropped into
+ *   data-lists                                       around all lists; "row" when they run from left to right
  */
 export function findDrop(item: DragItem, x: number, y: number): DropHint | null {
   const snapshot = useSnapshot.getState().snapshot
   if (!snapshot) return null
   if (item.kind === 'space') return betweenSpaces(x, y)
   if (item.kind === 'tab') {
-    // A floating sidebar covers part of the page.
-    const sidebar = document.querySelector('.sidebar')!.getBoundingClientRect()
+    // While it floats, the sidebar covers part of the page.
+    const sidebar = document.querySelector('.chrome')!.getBoundingClientRect()
     const onto = contains(sidebar, x, y) ? spaceHint(snapshot, item.id, x, y) : splitHint(snapshot, item.id, x, y)
     if (onto) return onto
   }
-  const lists = document.querySelector('[data-lists]')?.getBoundingClientRect()
-  if (!lists || x < lists.left - 8 || x > lists.right + 8 || y < lists.top - 8 || y > lists.bottom) return null
-  if (item.kind === 'folder') return nearestSlot(snapshot, y, ['pinned'])
-  return favoriteHint(snapshot, item.id, x, y) ?? folderHint(item.id, y) ?? nearestSlot(snapshot, y, ['pinned', 'folder', 'today'])
+  const holder = document.querySelector<HTMLElement>('[data-lists]')
+  const lists = holder?.getBoundingClientRect()
+  const inRow = holder?.dataset['lists'] === 'row'
+  if (!lists || x < lists.left - 8 || x > lists.right + 8 || y < lists.top - 8 || y > lists.bottom + (inRow ? 8 : 0)) return null
+  const along = inRow ? { at: x, start: 'left', end: 'right' } as const : { at: y, start: 'top', end: 'bottom' } as const
+  if (item.kind === 'folder') return nearestSlot(snapshot, along, ['pinned'])
+  return (
+    favoriteHint(snapshot, item.id, x, y, inRow) ??
+    folderHint(item.id, along) ??
+    nearestSlot(snapshot, along, ['pinned', 'folder', 'today'])
+  )
 }
+
+/** The direction the lists run in, and where the pointer is along it. */
+type Along = { at: number; start: 'top'; end: 'bottom' } | { at: number; start: 'left'; end: 'right' }
 
 const contains = (rect: DOMRect | Rect, x: number, y: number): boolean =>
   x >= rect.x && x <= rect.x + rect.width && y >= rect.y && y <= rect.y + rect.height
@@ -87,10 +98,10 @@ function spaceHint(s: Snapshot, tabId: Id, x: number, y: number): DropHint | nul
 }
 
 /** Favorites are a grid, so the gap is beside the nearest tile instead of between two rows. */
-function favoriteHint(s: Snapshot, tabId: Id, x: number, y: number): DropHint | null {
+function favoriteHint(s: Snapshot, tabId: Id, x: number, y: number, inRow: boolean): DropHint | null {
   const grid = document.querySelector('[data-list="favorite"]')
   const box = grid?.getBoundingClientRect()
-  if (!grid || !box || y > box.bottom + 6) return null
+  if (!grid || !box || (inRow ? x > box.right + 2 : y > box.bottom + 6)) return null
   const favorites = favoritesOf(s, activeSpace(s))
   if (favorites.length >= FAVORITES_LIMIT && !favorites.includes(tabId)) return null
 
@@ -109,10 +120,11 @@ function favoriteHint(s: Snapshot, tabId: Id, x: number, y: number): DropHint | 
 }
 
 /** The middle of a folder's row means "into the folder"; its edges mean before or after it. */
-function folderHint(tabId: Id, y: number): DropHint | null {
+function folderHint(tabId: Id, { at, start, end }: Along): DropHint | null {
   for (const header of document.querySelectorAll<HTMLElement>('[data-folder-header]')) {
     const rect = header.getBoundingClientRect()
-    if (y < rect.top + rect.height * 0.28 || y > rect.bottom - rect.height * 0.28) continue
+    const margin = (rect[end] - rect[start]) * 0.28
+    if (at < rect[start] + margin || at > rect[end] - margin) continue
     const folderId = header.dataset['folderHeader']!
     const folder = useSnapshot.getState().snapshot!.workspace.folders[folderId]
     if (!folder || folder.children.includes(tabId)) return null
@@ -127,21 +139,25 @@ function folderHint(tabId: Id, y: number): DropHint | null {
 
 type ListName = 'pinned' | 'folder' | 'today'
 interface Slot {
-  y: number
-  x: number
-  width: number
+  /** Along the lists. */
+  at: number
+  /** The mark that shows it. */
+  rect: Rect
   list: HTMLElement
   index: number
 }
 
-function nearestSlot(s: Snapshot, y: number, names: ListName[]): DropHint | null {
+function nearestSlot(s: Snapshot, along: Along, names: ListName[]): DropHint | null {
   const scroller = document.querySelector('[data-scroller]')?.getBoundingClientRect()
-  const visible = slots(names).filter((slot) => !scroller || (slot.y >= scroller.top - 4 && slot.y <= scroller.bottom + 4))
+  const { start, end } = along
+  const visible = slots(names, along).filter(
+    ({ at }) => !scroller || (at >= scroller[start] - 4 && at <= scroller[end] + 4)
+  )
   const first = visible[0]
   if (!first) return null
-  const slot = visible.reduce((best, next) => (Math.abs(next.y - y) < Math.abs(best.y - y) ? next : best), first)
+  const slot = visible.reduce((best, next) => (Math.abs(next.at - along.at) < Math.abs(best.at - along.at) ? next : best), first)
   const spaceId = activeSpace(s).id
-  const rect = { x: slot.x, y: slot.y - 1, width: slot.width, height: 2 }
+  const { rect } = slot
   if (names.length === 1) return { drop: { kind: 'folder', index: slot.index }, shape: 'line', rect }
   const to: DropTarget =
     slot.list.dataset['list'] === 'today'
@@ -150,18 +166,26 @@ function nearestSlot(s: Snapshot, y: number, names: ListName[]): DropHint | null
   return { drop: { kind: 'tab', to }, shape: 'line', rect }
 }
 
-/** Every place between two rows, plus the end of each list. */
-function slots(names: ListName[]): Slot[] {
+/** Every place between two tabs, plus the end of each list. */
+function slots(names: ListName[], { start, end }: Along): Slot[] {
   return names.flatMap((name) =>
     [...document.querySelectorAll<HTMLElement>(`[data-scroller] [data-list="${name}"]`)].flatMap((list) => {
       const box = list.getBoundingClientRect()
-      const at = (y: number, index: number): Slot => ({ y, x: box.left, width: box.width, list, index })
+      const slotAt = (at: number, index: number): Slot => ({
+        at,
+        rect:
+          start === 'top'
+            ? { x: box.left, y: at - 1, width: box.width, height: 2 }
+            : { x: at - 1, y: box.top + 4, width: 2, height: box.height - 8 },
+        list,
+        index
+      })
       const rows = [...list.querySelectorAll<HTMLElement>(':scope > [data-index]')]
       const last = rows.at(-1)
-      const end = last ? last.getBoundingClientRect().bottom + 1 : box.top + box.height / 2
+      const after = last ? last.getBoundingClientRect()[end] + 1 : (box[start] + box[end]) / 2
       return [
-        ...rows.map((row) => at(row.getBoundingClientRect().top - 1, Number(row.dataset['index']))),
-        at(end, Number(list.dataset['length']))
+        ...rows.map((row) => slotAt(row.getBoundingClientRect()[start] - 1, Number(row.dataset['index']))),
+        slotAt(after, Number(list.dataset['length']))
       ]
     })
   )

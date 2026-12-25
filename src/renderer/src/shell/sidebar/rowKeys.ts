@@ -3,7 +3,7 @@ import { send, useSnapshot, useUi } from '../../store'
 import { nudge } from '../drag/nudge'
 
 /**
- * Keyboard handling for the tabs and folders in the sidebar. Each list is one Tab stop; the arrow keys move between
+ * Keyboard handling for the tabs and folders, in the sidebar or along the top. Each list is one Tab stop; the arrow keys move between
  * the items of every list. Items are found by data-tab and data-folder-header.
  */
 const ITEM = '[data-tab], [data-folder-header]'
@@ -36,7 +36,8 @@ export function onRowKeyDown(event: KeyboardEvent<HTMLElement>): void {
 
 function handleKey(event: KeyboardEvent, target: HTMLElement): boolean {
   const { tab, folderHeader } = target.dataset
-  const inGrid = target.closest('[data-list="favorite"]') !== null
+  const inStrip = target.closest('.strip') !== null
+  const inGrid = !inStrip && target.closest('[data-list="favorite"]') !== null
   switch (event.key) {
     case 'ArrowDown':
     case 'ArrowUp': {
@@ -51,7 +52,7 @@ function handleKey(event: KeyboardEvent, target: HTMLElement): boolean {
     case 'ArrowRight': {
       if (event.altKey) return false
       const step = event.key === 'ArrowRight' ? 1 : -1
-      return inGrid ? focusBy(target, step) : openOrLeaveFolder(target, step === 1)
+      return inGrid || inStrip ? focusBy(target, step) : openOrLeaveFolder(target, step === 1)
     }
     case 'Home':
       return focusItem(allItems()[0])

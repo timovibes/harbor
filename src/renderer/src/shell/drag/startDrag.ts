@@ -86,6 +86,12 @@ function scrollNearEdges(): void {
   if (!scroller) return
   const { left, right, top, bottom } = scroller.getBoundingClientRect()
   const { x, y } = dragPointer
+  if (scroller.closest('[data-lists="row"]')) {
+    if (y < top || y > bottom || scroller.scrollWidth <= scroller.clientWidth) return
+    if (x < left + SCROLL_ZONE) scroller.scrollLeft -= speed(left + SCROLL_ZONE - x)
+    else if (x > right - SCROLL_ZONE) scroller.scrollLeft += speed(x - right + SCROLL_ZONE)
+    return
+  }
   if (x < left || x > right || y < top - SCROLL_ZONE || y > bottom + SCROLL_ZONE) return
   if (y < top + SCROLL_ZONE) scroller.scrollTop -= speed(top + SCROLL_ZONE - y)
   else if (y > bottom - SCROLL_ZONE) scroller.scrollTop += speed(y - bottom + SCROLL_ZONE)
