@@ -1,6 +1,7 @@
 {
   "name": "harbor",
   "productName": "Harbor",
+  "desktopName": "harbor.desktop",
   "version": "0.1.0",
   "private": true,
   "description": "A calm, sidebar-first Chromium browser.",
