@@ -1,0 +1,130 @@
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: calc(100vw - 48px);
+  max-height: calc(100vh - 48px);
+  padding: 22px 24px 20px;
+  overflow-y: auto;
+  background: var(--surface);
+  border-radius: var(--r-pop);
+  box-shadow: var(--shadow-pop);
+  animation: dialog-in 180ms var(--ease-out);
+}
+
+.dialog-small {
+  width: 400px;
+}
+
+.dialog h1 {
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.dialog-text {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.dialog-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dialog-host {
+  display: inline-flex;
+  max-width: 100%;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+.dialog-subdomain,
+.dialog-domain {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dialog-domain {
+  flex: none;
+  max-width: 100%;
+  /* Cuts off the start, because the end of a name says whose site it is. */
+  direction: rtl;
+}
+
+.dialog-realm {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.dialog-warning {
+  color: var(--danger);
+}
+
+/* In the smallest window, the words that the site chose give way to the fields and buttons. */
+@media (max-height: 460px) {
+  .dialog-realm {
+    -webkit-line-clamp: 1;
+  }
+
+  .dialog-text,
+  .dialog-form {
+    gap: 10px;
+  }
+}
+
+.dialog footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.dialog fieldset {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.dialog legend {
+  padding: 0;
+  margin-bottom: 6px;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.dialog input[type='radio'],
+.dialog input[type='checkbox'],
+.dialog input[type='range'] {
+  accent-color: var(--accent);
+}
+
+.clear-range {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.clear-kinds label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.clear-kinds input {
+  margin: 3px 0 0;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
