@@ -58,7 +58,9 @@ export function pageHost(c: BrowserController): PageHost {
       const host = hostOf(page.url)
       const favicon = await c.app.services.favicons.fetch(page.contents.session, urls)
       const isCurrent = c.views.get(page.tabId) === page && hostOf(page.url) === host
-      if (favicon && isCurrent) c.patchTab(page.tabId, { favicon })
+      if (!favicon || !isCurrent) return
+      c.patchTab(page.tabId, { favicon })
+      if (!c.isPrivate) c.app.services.history.saveIcon(host, favicon)
     },
 
     focused(page) {

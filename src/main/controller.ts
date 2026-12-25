@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { CHANNEL, type Command, type UiAction, type UiEvent } from '@shared/ipc'
-import type { Id, PermissionRequest, SignInRequest, Snapshot, Tab, WorkspaceState } from '@shared/types'
+import type { Id, PermissionRequest, Settings, SignInRequest, Snapshot, Tab, WorkspaceState } from '@shared/types'
 import {
   activateTab, addTab, addToSplit, createWorkspace, splitOf, updateTab, visibleTabs, type Ctx, type TabPatch
 } from '@shared/workspace'
@@ -92,7 +92,7 @@ export class BrowserController {
       frame: false,
       show: false,
       title: isPrivate ? 'Harbor (private)' : 'Harbor',
-      backgroundColor: nativeTheme.shouldUseDarkColors ? '#1b1c1f' : '#e8e9ec',
+      backgroundColor: isDark(app.settings.get(), isPrivate) ? '#14141f' : '#e9e9f2',
       ...(!isPrivate && { name: 'main', windowStatePersistence: true })
     })
     this.ui = new WebContentsView({
@@ -124,7 +124,7 @@ export class BrowserController {
 
   /** What the workspace functions need to know about the outside world. */
   stamp(): Ctx {
-    return { now: Date.now(), newId: randomUUID }
+    return { now: Date.now(), newId: randomUUID, newTabsLast: this.app.settings.get().tabLayout === 'top' }
   }
 
   get activeTabId(): Id | null {
@@ -647,3 +647,9 @@ export class BrowserController {
  */
 const firstAddress = (url: string, source?: AdoptedSource): string =>
   source?.contents.opener ? 'about:blank' : boundedUrl(url)
+
+/** Whether the window opens dark. Only a guess when every space has its own colours: they are drawn a moment later. */
+function isDark({ theme, appearance }: Settings, isPrivate: boolean): boolean {
+  if (isPrivate) return true
+  return theme === 'spaces' || appearance === 'auto' ? nativeTheme.shouldUseDarkColors : appearance === 'dark'
+}

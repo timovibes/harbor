@@ -27,7 +27,7 @@ export interface PageHost {
   isOnScreen(page: Page): boolean
   /** Something in `page.runtime` changed. */
   changed(page: Page): void
-  /** The error page appeared or went away, so the view has to hide or show. */
+  /** The error page or start page appeared or went away, so the view has to hide or show. */
   errorChanged(page: Page): void
   navigated(page: Page, url: string, kind: 'document' | 'in-page', status: number): void
   stopped(page: Page): void
@@ -68,10 +68,13 @@ export class Page {
     security: 'local',
     zoom: 1,
     blocked: 0,
-    error: null
+    error: null,
+    start: false
   }
   /** False until something has been shown, as in a tab that was only opened to start a download. */
   hasContent = false
+  /** It came from a page, as a popup does. */
+  private readonly isAdopted: boolean
   /** The address of the document on show, which stays behind while the next one loads. '' before the first. */
   shownUrl = ''
   /** When the page was last on screen. */
@@ -89,6 +92,7 @@ export class Page {
     source: PageSource,
     private readonly host: PageHost
   ) {
+    this.isAdopted = 'contents' in source
     this.view =
       'session' in source
         ? new WebContentsView({ webPreferences: webPreferences(source.session) })
@@ -114,11 +118,13 @@ export class Page {
     }
     this.expectDownload()
     this.dialogs.unmute()
+    this.setStart(this.shownUrl || url)
     // Failures arrive as did-fail-load.
     this.contents.loadURL(url || 'about:blank', options).catch(() => undefined)
   }
 
   restore({ entries, index }: PageHistory): void {
+    this.setStart(entries[index]?.url ?? '')
     this.contents.navigationHistory.restore({ entries, index }).catch(() => undefined)
   }
 
@@ -189,6 +195,14 @@ export class Page {
       this.playing > 0 || this.popups > 0 || this.runtime.loading || contents.isCurrentlyAudible() ||
       contents.isBeingCaptured() || contents.isDevToolsOpened() || this.dialogs.isAsking
     )
+  }
+
+  /** Only for a page that Harbor opened: a site can still write to an empty one of its own. */
+  private setStart(url: string): void {
+    const start = !this.isAdopted && (url === '' || url === 'about:blank')
+    if (start === this.runtime.start) return
+    this.runtime.start = start
+    this.host.errorChanged(this)
   }
 
   private setError(error: TabRuntime['error']): void {
@@ -266,6 +280,7 @@ export class Page {
       this.playing = 0
       // The error stays up until now, so that trying again does not flash an empty page.
       if (this.runtime.error) this.setError(null)
+      this.setStart(url)
       this.runtime.security = securityOf(url)
       this.readZoom()
       this.readHistory()

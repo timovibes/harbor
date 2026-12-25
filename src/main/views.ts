@@ -238,8 +238,8 @@ export class ViewManager {
     const rects = split ? splitRects(rect, split) : [rect]
     const place = (tabId: Id, at: Rect, corner: number): Placement[] => {
       const page = this.pages.get(tabId)
-      // The interface draws the error page where the view would be.
-      return page && !page.runtime.error ? [{ page, rect: at, radius: corner }] : []
+      // The interface draws the error page and the start page where the view would be.
+      return page && !page.runtime.error && !page.runtime.start ? [{ page, rect: at, radius: corner }] : []
     }
     const peek = (peekId !== null && place(peekId, peekRect(rect), PEEK_RADIUS)[0]) || null
     return {
