@@ -1,4 +1,3 @@
-import { ChevronDown } from 'lucide-react'
 import './Select.css'
 
 interface SelectProps<T extends string | number> {
@@ -26,7 +25,6 @@ export function Select<T extends string | number>({ value, options, onChange, la
           </option>
         ))}
       </select>
-      <ChevronDown size={14} aria-hidden />
     </span>
   )
 }

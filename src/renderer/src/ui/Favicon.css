@@ -6,9 +6,10 @@
   object-fit: contain;
 }
 
-/* Many sites ship a black icon on transparency; a faint rim keeps it visible on a dark window. */
-[data-dark] img.favicon {
-  filter: drop-shadow(0 0 1px oklch(1 0 0 / 0.9));
+/* Many sites ship a black icon on transparency; a light plate keeps it visible on a dark window. */
+[data-dark] .favicon[data-shape='dark'] {
+  background: oklch(0.96 0 0);
+  box-shadow: 0 0 0 1.5px oklch(0.96 0 0);
 }
 
 .favicon-letter {

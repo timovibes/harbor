@@ -1,3 +1,4 @@
+import { THEMES } from '@shared/themes'
 import type { SpaceTheme } from '@shared/types'
 import { describe, expect, it } from 'vitest'
 import { themeVars } from '../../src/renderer/src/ui/theme'
@@ -54,10 +55,14 @@ function contrast(a: Rgb, b: Rgb): number {
   return (light + 0.05) / (dark + 0.05)
 }
 
+const WAVES = ['--wave-1a', '--wave-1b', '--wave-2a', '--wave-2b', '--wave-3a', '--wave-3b']
+const GROUNDS = ['--bg-a', '--bg-b', '--surface', '--surface-2']
+
 const HUES = Array.from({ length: 24 }, (_, i) => i * 15)
 const INTENSITIES = [0, 0.25, 0.5, 0.75, 1]
 
 function* themes(): Generator<SpaceTheme> {
+  for (const theme of Object.values(THEMES)) yield { ...theme, mode: 'auto' }
   for (const hueA of HUES) {
     for (const hueB of HUES) {
       for (const intensity of INTENSITIES) yield { hueA, hueB, intensity, mode: 'auto' }
@@ -74,7 +79,7 @@ function worstPairs(dark: boolean): Map<string, number> {
   for (const theme of themes()) {
     const vars = themeVars(theme, dark)
     const color = (name: string): Color => parse(vars[name]!)
-    const bases = ['--bg-a', '--bg-b', '--surface', '--surface-2'].map((name) => ({ name, rgb: color(name).rgb }))
+    const bases = [...GROUNDS].map((name) => ({ name, rgb: color(name).rgb }))
     const tints = ['--row-hover', '--row-active', '--paper'].map((name) => ({ name, color: color(name) }))
     const grounds = bases.flatMap((base) => [
       base,
@@ -83,6 +88,15 @@ function worstPairs(dark: boolean): Map<string, number> {
     for (const ink of ['--ink', '--ink-2', '--ink-3']) {
       const { rgb } = color(ink)
       for (const ground of grounds) note(`${ink} on ${ground.name}`, contrast(rgb, ground.rgb))
+    }
+    // Text is on the bare wallpaper on the start page, and on a pane of glass over it in the sidebar.
+    for (const name of WAVES) {
+      const wave = color(name).rgb
+      const glass = over(color('--glass'), wave)
+      const grounds = [wave, over(color('--tile'), wave), glass, over(color('--paper'), glass), over(color('--field'), glass)]
+      for (const ink of ['--ink', '--ink-2']) {
+        for (const ground of grounds) note(`${ink} on ${name}`, contrast(color(ink).rgb, ground))
+      }
     }
     for (const base of bases) note(`--danger on ${base.name}`, contrast(color('--danger').rgb, base.rgb))
     for (const name of ['--surface', '--surface-2']) {

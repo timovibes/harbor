@@ -1,0 +1,14 @@
+.waves {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  /* The shapes fit the window exactly, until it is so narrow or so low that they would look squashed. */
+  width: max(100cqw + 48px, 90cqh);
+  height: max(100cqh + 48px, 40cqw);
+  translate: -50% -50%;
+  background: linear-gradient(172deg in oklab, var(--bg-a), var(--bg-b));
+}
+
+.waves-shapes {
+  filter: blur(2.5px);
+}

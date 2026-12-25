@@ -1,0 +1,11 @@
+/* A layer of its own behind the content: an element with a backdrop filter would trap whatever is fixed inside it. */
+.glass {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--glass);
+  box-shadow: var(--shadow-glass);
+  backdrop-filter: blur(calc(var(--frost) * 1px)) saturate(1.5);
+  pointer-events: none;
+}

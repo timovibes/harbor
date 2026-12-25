@@ -1,7 +1,7 @@
 import type { UiEvent } from '@shared/ipc'
 import type { Snapshot } from '@shared/types'
 import { createRoot } from 'react-dom/client'
-import '@fontsource-variable/instrument-sans/wght.css'
+import '@fontsource-variable/inter/wght.css'
 import './styles/tokens.css'
 import './styles/base.css'
 import { App } from './shell/App'

@@ -2,7 +2,7 @@
   display: inline-grid;
   flex: none;
   place-items: center;
-  border-radius: 8px;
+  border-radius: 9px;
   color: var(--ink-2);
   -webkit-app-region: no-drag;
   transition:
