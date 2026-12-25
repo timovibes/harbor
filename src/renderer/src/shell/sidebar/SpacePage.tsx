@@ -1,8 +1,7 @@
 import type { Id, Space } from '@shared/types'
 import { motion, useTransform } from 'motion/react'
-import { type CSSProperties, useLayoutEffect, useMemo, useRef } from 'react'
-import { themeVars, useDark } from '../../ui'
-import { shownTheme, useSnap } from '../selectors'
+import { type CSSProperties, useLayoutEffect, useRef } from 'react'
+import { useLook, useSnap } from '../selectors'
 import { spacePosition } from '../spaces/position'
 import { PinnedList } from './PinnedList'
 import { onRowKeyDown } from './rowKeys'
@@ -17,14 +16,12 @@ const scrollPositions = new Map<Id, number>()
 export function SpacePage({ space, index }: { space: Space; index: number }) {
   const page = useRef<HTMLDivElement>(null)
   const active = useSnap((s) => s.workspace.activeSpaceId === space.id)
-  const isPrivate = useSnap((s) => s.private)
+  const isOneOfMany = useSnap((s) => s.workspace.spaces.length > 1)
   // The rows slide when a folder opens or its tabs change, so this has to render then.
   useSnap((s) => s.workspace.folders)
   useSnap((s) => s.workspace.splits)
   const x = useTransform(spacePosition, (position) => `${(index - position) * 100}%`)
-  const theme = useMemo(() => shownTheme(isPrivate, space.theme), [isPrivate, space.theme])
-  const dark = useDark(theme)
-  const vars = useMemo(() => themeVars(theme, dark), [theme, dark])
+  const { vars } = useLook(space.theme)
 
   useSlideRows(page)
   useLayoutEffect(() => {
@@ -41,7 +38,7 @@ export function SpacePage({ space, index }: { space: Space; index: number }) {
       onScroll={(event) => scrollPositions.set(space.id, event.currentTarget.scrollTop)}
       onKeyDown={onRowKeyDown}
     >
-      <SpaceHeader space={space} />
+      {isOneOfMany && <SpaceHeader space={space} />}
       <PinnedList space={space} />
       <TodayList space={space} />
     </motion.div>

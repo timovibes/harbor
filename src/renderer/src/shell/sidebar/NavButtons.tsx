@@ -1,23 +1,24 @@
-import { ArrowLeft, ArrowRight, PanelLeft } from 'lucide-react'
-import { activeTab, handleUiAction, send } from '../../store'
+import { ArrowLeft, ArrowRight, RotateCw, X } from 'lucide-react'
+import { activeTab, send } from '../../store'
 import { IconButton } from '../../ui'
-import { useSnap, useSnapShallow } from '../selectors'
+import { useSnapShallow } from '../selectors'
 import './NavButtons.css'
 
+/** Back, forward and reload for the active tab. */
 export function NavButtons() {
-  const hidden = useSnap((s) => s.settings.sidebarHidden)
-  const { tabId, back, forward } = useSnapShallow((s) => {
+  const { tabId, back, forward, loading, isStart } = useSnapShallow((s) => {
     const id = activeTab(s)?.id ?? null
     const runtime = id ? s.runtime[id] : undefined
-    return { tabId: id, back: runtime?.canGoBack ?? false, forward: runtime?.canGoForward ?? false }
+    return {
+      tabId: id,
+      back: runtime?.canGoBack ?? false,
+      forward: runtime?.canGoForward ?? false,
+      loading: runtime?.loading ?? false,
+      isStart: runtime?.start ?? false
+    }
   })
   return (
-    <div className="nav-buttons">
-      <IconButton
-        icon={PanelLeft}
-        label={hidden ? 'Keep sidebar open' : 'Hide sidebar'}
-        onClick={() => handleUiAction({ type: 'ui', action: 'sidebar.toggle' })}
-      />
+    <>
       <IconButton
         icon={ArrowLeft}
         label="Back"
@@ -30,6 +31,15 @@ export function NavButtons() {
         disabled={!forward}
         onClick={() => tabId && send({ type: 'tab.forward', tabId })}
       />
-    </div>
+      <IconButton
+        icon={loading ? X : RotateCw}
+        size={15}
+        label={loading ? 'Stop loading' : 'Reload'}
+        disabled={!tabId || (isStart && !loading)}
+        onClick={(event) =>
+          tabId && send(loading ? { type: 'tab.stop', tabId } : { type: 'tab.reload', tabId, hard: event.shiftKey })
+        }
+      />
+    </>
   )
 }

@@ -1,8 +1,8 @@
 import { displayUrl, hostOf, splitHost } from '@shared/address'
 import type { TabRuntime } from '@shared/types'
-import { Check, Globe, House, Link, Lock, RotateCw, Search, ShieldCheck, TriangleAlert, X } from 'lucide-react'
+import { Check, Globe, House, Link, Lock, Search, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { activeTab, send, useUi } from '../../store'
+import { activeTab, handleUiAction, send, useUi } from '../../store'
 import { IconButton } from '../../ui'
 import { useSnapShallow } from '../selectors'
 import './UrlPill.css'
@@ -29,10 +29,10 @@ export function UrlPill() {
         <button
           type="button"
           className="url-open"
-          onClick={() => useUi.setState({ commandBar: tabId ? 'editUrl' : 'newTab' })}
+          onClick={() => handleUiAction({ type: 'ui', action: 'commandBar.editUrl' })}
         >
           <Search size={14} aria-hidden />
-          <span className="url-hint">Search or enter address</span>
+          <span className="url-hint">Search or type an address</span>
         </button>
       </div>
     )
@@ -70,14 +70,6 @@ export function UrlPill() {
       )}
       <span className="url-actions">
         <CopyButton key={tabId} tabId={tabId} />
-        <IconButton
-          icon={loading ? X : RotateCw}
-          size={14}
-          label={loading ? 'Stop loading' : 'Reload'}
-          onClick={(event) =>
-            send(loading ? { type: 'tab.stop', tabId } : { type: 'tab.reload', tabId, hard: event.shiftKey })
-          }
-        />
       </span>
     </div>
   )

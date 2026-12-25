@@ -1,7 +1,7 @@
 .split-row {
   display: flex;
   gap: 2px;
-  height: 34px;
+  height: 38px;
   padding: 3px;
   border-radius: var(--r-row);
   background: var(--row-hover);
@@ -19,7 +19,7 @@
   gap: 7px;
   min-width: 0;
   padding: 0 2px 0 7px;
-  border-radius: 7px;
+  border-radius: 8px;
   color: var(--ink-2);
   transition: background-color 120ms;
 }

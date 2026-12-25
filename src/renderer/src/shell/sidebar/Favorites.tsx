@@ -40,8 +40,8 @@ export function Favorites() {
   )
 }
 
-/** Fills whole rows where it can, and never leaves one tile stretched across the sidebar. */
-const columnsFor = (count: number): number => (count > 6 || count === 4 ? 4 : 3)
+/** Never leaves one tile stretched across the sidebar. */
+const columnsFor = (count: number): number => (count > 3 ? 4 : 3)
 
 const Tile = memo(function Tile({ id, index, current }: { id: Id; index: number; current: boolean }) {
   const tab = useTab(id)
@@ -63,7 +63,7 @@ const Tile = memo(function Tile({ id, index, current }: { id: Id; index: number;
         data-asleep={(status.asleep && !current) || undefined}
         {...tabActions(id)}
       >
-        <TabIcon tab={tab} status={status} size={20} />
+        <TabIcon tab={tab} status={status} size={22} />
       </button>
       <AudioButton id={id} audible={status.audible} muted={status.muted} size={11} />
     </div>

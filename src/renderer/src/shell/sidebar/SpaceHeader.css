@@ -2,13 +2,15 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  height: 32px;
-  padding: 0 4px 0 10px;
+  height: 30px;
+  padding: 0 4px 0 11px;
   border-radius: var(--r-row);
   -webkit-app-region: no-drag;
 }
 
 .space-header h2 {
+  color: var(--ink-2);
+  font-size: 12.5px;
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -28,7 +30,7 @@
 .space-emoji {
   display: inline-grid;
   place-items: center;
-  width: 16px;
+  width: 18px;
   font-size: 14px;
   line-height: 1;
 }

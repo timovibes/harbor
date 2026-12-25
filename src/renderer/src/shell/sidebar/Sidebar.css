@@ -1,42 +1,49 @@
-.sidebar {
+/* What the sidebar and the bar along the top have in common: a floating pane of glass. */
+.chrome {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
+  top: var(--gap);
+  left: var(--gap);
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  width: var(--sidebar);
   isolation: isolate;
-  padding: 8px;
+  border-radius: var(--r-bar);
   -webkit-app-region: drag;
   transition:
     translate 280ms var(--ease-out),
     visibility 0s;
 }
 
-/* The background it only needs while floating. */
-.sidebar > .space-colours {
+/* The wallpaper it only needs while it floats over a page. */
+.chrome > .space-colours {
   z-index: -1;
+  border-radius: inherit;
 }
 
-[data-sidebar='hidden'] .sidebar,
-[data-sidebar='peek'] .sidebar {
-  inset: 8px auto 8px 8px;
+[data-sidebar='hidden'] .chrome,
+[data-sidebar='peek'] .chrome {
   z-index: 10;
-  border-radius: var(--r-pop);
 }
 
-[data-sidebar='peek'] .sidebar {
+[data-sidebar='peek'] .chrome {
   box-shadow: var(--shadow-pop);
 }
 
-[data-sidebar='hidden'] .sidebar {
+[data-sidebar='hidden'] .chrome {
   visibility: hidden;
-  translate: calc(-100% - 24px);
   transition:
     translate 280ms var(--ease-out),
     visibility 0s 280ms;
+}
+
+.sidebar {
+  bottom: var(--gap);
+  gap: 12px;
+  width: var(--sidebar);
+  padding: 14px;
+}
+
+[data-sidebar='hidden'] .sidebar {
+  translate: calc(-100% - 24px);
 }
 
 .sidebar-top {
@@ -50,9 +57,8 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   min-height: 0;
-  margin-top: 2px;
 }
 
 .sidebar-bottom {
@@ -66,10 +72,11 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 28px;
-  padding: 0 11px;
+  height: 32px;
+  padding: 0 12px;
   border-radius: var(--r-row);
-  background: var(--ink);
-  color: var(--bg-b);
-  font-weight: 550;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 13px;
+  font-weight: 600;
 }

@@ -78,7 +78,7 @@ const SpaceIcon = memo(function SpaceIcon({ space, index, active }: { space: Spa
       }}
       onKeyDown={onKeyDown}
     >
-      <span>{space.icon}</span>
+      <span />
     </button>
   )
 })

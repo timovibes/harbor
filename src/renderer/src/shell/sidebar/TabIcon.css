@@ -11,3 +11,8 @@
     transform: rotate(1turn);
   }
 }
+
+.tab-empty {
+  flex: none;
+  color: var(--ink-2);
+}

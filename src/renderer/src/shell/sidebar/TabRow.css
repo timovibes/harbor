@@ -4,10 +4,10 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 11px;
   width: 100%;
-  height: 34px;
-  padding: 0 4px 0 10px;
+  height: 38px;
+  padding: 0 5px 0 11px;
   border-radius: var(--r-row);
   color: var(--ink-2);
   text-align: left;
@@ -34,8 +34,8 @@
   outline-offset: -2px;
 }
 
-/* The open tab is made of the same paper as the page it belongs to. */
-.tab-row[data-current] {
+/* The open tab is a brighter piece of glass. */
+:is(.tab-row, .new-tab)[data-current] {
   background: var(--paper);
   box-shadow: var(--shadow-row);
   color: var(--ink);

@@ -70,7 +70,7 @@ function Segment({ id, current, level }: { id: Id; current: boolean; level: numb
       data-dragged={dragged || undefined}
       {...tabActions(id)}
     >
-      <TabIcon tab={tab} status={status} />
+      <TabIcon tab={tab} status={status} size={16} />
       <span className="tab-title" dir="auto">
         {title}
       </span>

@@ -35,7 +35,7 @@ export function MainMenu() {
   )
 }
 
-/** Opens upwards and stays within the sidebar, so it never needs to cover the web page. */
+/** Within the sidebar it opens upwards and never covers the page. Under the bar along the top it does: see useOverlay. */
 function Menu({ onEscape }: { onEscape(): void }) {
   const menu = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => menu.current!.querySelector<HTMLElement>('[role="menuitem"]')!.focus(), [])
