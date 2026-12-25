@@ -7,10 +7,10 @@
 /* Over the sidebar: the only part of the window where Harbor's own view is never behind a page. */
 .toasts[data-placement='sidebar'] {
   position: fixed;
-  bottom: 48px;
-  left: 8px;
+  bottom: 66px;
+  left: calc(var(--gap) + 10px);
   z-index: calc(var(--z-pop) + 1);
-  width: calc(var(--sidebar, 248px) - 16px);
+  width: calc(var(--sidebar, 272px) - 20px);
   -webkit-app-region: no-drag;
 }
 
@@ -26,7 +26,8 @@
   gap: 4px 8px;
   min-height: 44px;
   padding: 8px 8px 8px 12px;
-  background: var(--surface);
+  background: var(--pop);
+  backdrop-filter: blur(24px) saturate(1.6);
   border-radius: var(--r-card);
   box-shadow: var(--shadow-pop);
   animation: toast-in 200ms var(--ease-out);

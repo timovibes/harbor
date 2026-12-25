@@ -45,7 +45,7 @@
 }
 
 .download-name {
-  font-weight: 550;
+  font-weight: 600;
   /* A file name cannot use direction marks to disguise its extension. */
   unicode-bidi: plaintext;
 }

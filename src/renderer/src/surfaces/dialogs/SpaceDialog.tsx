@@ -1,7 +1,8 @@
-import type { Space, SpaceTheme, WorkspaceState } from '@shared/types'
+import { spaceLook } from '@shared/themes'
+import type { Settings, Space, SpaceTheme, WorkspaceState } from '@shared/types'
 import { type FormEvent, useState } from 'react'
 import { send } from '../../store'
-import { Button, Scrim, TextField } from '../../ui'
+import { Button, Scrim, Switch, TextField } from '../../ui'
 import { closeDialog } from '../close'
 import { ConfirmDialog } from './ConfirmDialog'
 import { EmojiPicker, EMOJI } from './EmojiPicker'
@@ -18,13 +19,20 @@ function freshTheme(spaces: Space[]): SpaceTheme {
   return { hueA, hueB: (hueA + 45) % 360, intensity: 0.5, mode: 'auto' }
 }
 
-export function SpaceDialog({ space, workspace }: { space: Space | null; workspace: WorkspaceState }) {
+interface SpaceDialogProps {
+  space: Space | null
+  workspace: WorkspaceState
+  settings: Settings
+}
+
+export function SpaceDialog({ space, workspace, settings }: SpaceDialogProps) {
   const { spaces, profiles } = workspace
   const activeProfile = spaces.find((candidate) => candidate.id === workspace.activeSpaceId)?.profileId
   const [name, setName] = useState(space?.name ?? '')
   const [icon, setIcon] = useState(space?.icon ?? EMOJI[spaces.length % EMOJI.length]!)
   const [theme, setTheme] = useState<SpaceTheme>(space?.theme ?? (() => freshTheme(spaces)))
   const [profile, setProfile] = useState(activeProfile ?? profiles[0]?.id ?? NEW_PROFILE)
+  const [ownColours, setOwnColours] = useState(settings.theme === 'spaces')
   const [deleting, setDeleting] = useState(false)
   const trimmed = name.trim()
   const title = space ? 'Edit space' : 'New space'
@@ -32,6 +40,7 @@ export function SpaceDialog({ space, workspace }: { space: Space | null; workspa
   const save = (event: FormEvent): void => {
     event.preventDefault()
     if (!trimmed) return
+    if (ownColours && settings.theme !== 'spaces') send({ type: 'settings.update', patch: { theme: 'spaces' } })
     if (space) send({ type: 'space.update', spaceId: space.id, patch: { name: trimmed, icon, theme } })
     else {
       const target = profile === NEW_PROFILE ? { newProfileName: trimmed } : { profileId: profile }
@@ -66,8 +75,18 @@ export function SpaceDialog({ space, workspace }: { space: Space | null; workspa
               )}
             </div>
             <div className="space-look">
-              <SpacePreview theme={theme} name={trimmed || 'New space'} icon={icon} />
-              <ThemeEditor theme={theme} onChange={setTheme} />
+              <SpacePreview
+                theme={ownColours ? theme : spaceLook(theme, settings)}
+                name={trimmed || 'New space'}
+                icon={icon}
+              />
+              {settings.theme !== 'spaces' && (
+                <div className="own-colours">
+                  Give every space its own colours
+                  <Switch label="Give every space its own colours" checked={ownColours} onChange={setOwnColours} />
+                </div>
+              )}
+              {ownColours && <ThemeEditor theme={theme} onChange={setTheme} />}
             </div>
           </div>
           <footer>

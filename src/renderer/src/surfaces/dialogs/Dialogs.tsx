@@ -18,7 +18,7 @@ function OpenDialog({ dialog, snapshot }: { dialog: Dialog; snapshot: Snapshot }
     case 'space': {
       const space = workspace.spaces.find((candidate) => candidate.id === dialog.spaceId) ?? null
       if (dialog.spaceId && !space) return <Gone />
-      return <SpaceDialog key={dialog.spaceId ?? 'new'} space={space} workspace={workspace} />
+      return <SpaceDialog key={dialog.spaceId ?? 'new'} space={space} workspace={workspace} settings={snapshot.settings} />
     }
     case 'folder': {
       const { folderId } = dialog

@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useId, useState } from 'react'
 import { send, useSnapshot } from '../../store'
 import { Select, Switch } from '../../ui'
 import { About } from './About'
+import { Appearance } from './Appearance'
 import { ClearData } from './ClearData'
 import { PanelSheet } from './PanelSheet'
 import { ProfilesOverview } from './ProfilesOverview'
@@ -35,10 +36,15 @@ export function SettingsPanel() {
   const settings = useSnapshot((s) => s.snapshot?.settings)
   if (!settings) return null
   const engine = SEARCH_ENGINES[settings.searchEngine]
+  const isTop = settings.tabLayout === 'top'
 
   return (
     <PanelSheet title="Settings">
       <div className="settings">
+        <Group title="Appearance">
+          <Appearance settings={settings} />
+        </Group>
+
         <Group title="Search">
           <Setting title="Search engine" note="Used when you type words instead of an address.">
             <Select
@@ -83,15 +89,18 @@ export function SettingsPanel() {
           </Setting>
         </Group>
 
-        <Group title="Sidebar">
-          <Setting title="Show the sidebar" note="When it is hidden, move the pointer to the window edge to see it.">
+        <Group title={isTop ? 'Top bar' : 'Sidebar'}>
+          <Setting
+            title={isTop ? 'Show the top bar' : 'Show the sidebar'}
+            note="When it is hidden, move the pointer to the window edge to see it."
+          >
             <Switch
-              label="Show the sidebar"
+              label={isTop ? 'Show the top bar' : 'Show the sidebar'}
               checked={!settings.sidebarHidden}
               onChange={(shown) => update({ sidebarHidden: !shown })}
             />
           </Setting>
-          <SidebarWidth value={settings.sidebarWidth} />
+          {!isTop && <SidebarWidth value={settings.sidebarWidth} />}
         </Group>
 
         <Group title="Downloads">

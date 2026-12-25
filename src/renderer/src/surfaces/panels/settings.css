@@ -8,6 +8,8 @@
 
 .settings-group h2 {
   padding: 0 0 8px 4px;
+  color: var(--ink-2);
+  font-size: 13px;
 }
 
 .settings-card {
@@ -35,12 +37,13 @@
 
 .setting-title {
   display: block;
-  font-weight: 550;
+  font-weight: 500;
 }
 
 .setting-note {
   display: block;
   color: var(--ink-2);
+  font-size: 13px;
 }
 
 .setting-control {

@@ -1,7 +1,7 @@
 import { displayUrl, hostOf } from '@shared/address'
 import type { HistoryEntry } from '@shared/types'
 import { X } from 'lucide-react'
-import { type KeyboardEvent, type MouseEvent, useRef, useState } from 'react'
+import { type KeyboardEvent, type MouseEvent, useMemo, useRef, useState } from 'react'
 import { send, useSnapshot } from '../../store'
 import { Button, Favicon, IconButton, TextField } from '../../ui'
 import { closePanel } from '../close'
@@ -18,7 +18,7 @@ export function HistoryPanel() {
   const [clearing, setClearing] = useState(false)
   const { entries, status, loadMore, remove, reload } = useHistoryPages(query)
   const isPrivate = useSnapshot((s) => s.snapshot?.private ?? false)
-  const icons = useKnownIcons()
+  const icons = useKnownIcons(useMemo(() => entries.map(({ url }) => url), [entries]))
   const search = useRef<HTMLInputElement>(null)
   const list = useRovingList<HTMLDivElement>(
     entries.map((entry) => entry.url),

@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  height: 40px;
+  height: 44px;
   padding: 0 6px 0 14px;
   background: var(--surface);
   color: var(--ink);

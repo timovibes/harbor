@@ -1,0 +1,90 @@
+.appearance-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  min-height: 60px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.appearance-row .segmented {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.appearance-row .segmented span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  white-space: nowrap;
+}
+
+.themes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 14px 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 14px 0 16px;
+  border: 0;
+}
+
+.themes legend {
+  float: left;
+  grid-column: 1 / -1;
+  padding: 0;
+}
+
+.theme-tile {
+  position: relative;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.theme-tile input {
+  position: absolute;
+  opacity: 0;
+}
+
+.theme-sample {
+  position: relative;
+  display: block;
+  height: 66px;
+  container-type: size;
+  margin-bottom: 6px;
+  overflow: hidden;
+  border-radius: var(--r-card);
+  isolation: isolate;
+}
+
+/* The sidebar of the little window. */
+.theme-sample i {
+  position: absolute;
+  inset: 6px auto 6px 6px;
+  width: 26%;
+  border-radius: 7px;
+  background: var(--glass);
+  box-shadow: var(--rim);
+}
+
+.theme-tile:has(:checked) {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.theme-tile :checked + .theme-sample {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.theme-tile :focus-visible + .theme-sample {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
