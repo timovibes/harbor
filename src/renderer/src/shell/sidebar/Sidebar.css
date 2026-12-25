@@ -1,0 +1,75 @@
+.sidebar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: var(--sidebar);
+  isolation: isolate;
+  padding: 8px;
+  -webkit-app-region: drag;
+  transition:
+    translate 280ms var(--ease-out),
+    visibility 0s;
+}
+
+/* The background it only needs while floating. */
+.sidebar > .space-colours {
+  z-index: -1;
+}
+
+[data-sidebar='hidden'] .sidebar,
+[data-sidebar='peek'] .sidebar {
+  inset: 8px auto 8px 8px;
+  z-index: 10;
+  border-radius: var(--r-pop);
+}
+
+[data-sidebar='peek'] .sidebar {
+  box-shadow: var(--shadow-pop);
+}
+
+[data-sidebar='hidden'] .sidebar {
+  visibility: hidden;
+  translate: calc(-100% - 24px);
+  transition:
+    translate 280ms var(--ease-out),
+    visibility 0s 280ms;
+}
+
+.sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 28px;
+}
+
+.sidebar-lists {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  margin-top: 2px;
+}
+
+.sidebar-bottom {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 32px;
+}
+
+.private-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: var(--r-row);
+  background: var(--ink);
+  color: var(--bg-b);
+  font-weight: 550;
+}

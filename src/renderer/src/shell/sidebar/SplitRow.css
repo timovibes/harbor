@@ -1,0 +1,53 @@
+.split-row {
+  display: flex;
+  gap: 2px;
+  height: 34px;
+  padding: 3px;
+  border-radius: var(--r-row);
+  background: var(--row-hover);
+  -webkit-app-region: no-drag;
+}
+
+.split-row[data-current] {
+  background: var(--row-active);
+}
+
+.split-segment {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 0 2px 0 7px;
+  border-radius: 7px;
+  color: var(--ink-2);
+  transition: background-color 120ms;
+}
+
+.split-segment:hover {
+  background: var(--row-hover);
+}
+
+.split-segment:focus-visible {
+  outline-offset: -1px;
+}
+
+.split-segment[data-current] {
+  background: var(--paper);
+  box-shadow: var(--shadow-row);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.segment-remove {
+  display: none;
+}
+
+.split-segment:hover .segment-remove {
+  display: inline-grid;
+}
+
+/* A third of a narrow sidebar has room for the title or the audio button, not both. */
+.split-row:has(> :nth-child(3)) .split-segment:has(.tab-audio) .tab-title {
+  display: none;
+}

@@ -1,0 +1,85 @@
+.drag-ghost,
+.drop-line,
+.drop-box {
+  position: fixed;
+  z-index: calc(var(--z-pop) + 1);
+  pointer-events: none;
+}
+
+/* Nothing under the pointer should light up; drop targets are found by position. */
+.window[data-dragging] {
+  cursor: grabbing;
+}
+
+.window[data-dragging] > * {
+  pointer-events: none;
+}
+
+.drag-ghost {
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 220px;
+  height: 34px;
+  padding: 0 12px 0 10px;
+  border-radius: var(--r-row);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  font-weight: 500;
+  animation: ghost-lift 180ms var(--ease-spring);
+}
+
+.drag-ghost span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@keyframes ghost-lift {
+  from {
+    transform: scale(0.94);
+    box-shadow: var(--shadow-row);
+  }
+}
+
+/* An insertion line that starts with a small buoy. */
+.drop-line {
+  border-radius: 1px;
+  background: var(--accent);
+}
+
+.drop-line::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: -2px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--accent);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.drop-line[data-vertical]::before {
+  top: -4px;
+  left: -3px;
+}
+
+.drop-box {
+  border: 2px solid var(--accent);
+  border-radius: var(--r-row);
+}
+
+.drop-box[data-split] {
+  /* Above the page, below a floating sidebar. */
+  z-index: 1;
+  border-radius: var(--r-card);
+  background: color-mix(in oklab, var(--accent) 22%, transparent);
+  transition:
+    left 160ms var(--ease-out),
+    top 160ms var(--ease-out),
+    width 160ms var(--ease-out),
+    height 160ms var(--ease-out);
+}

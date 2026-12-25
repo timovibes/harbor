@@ -1,0 +1,27 @@
+.downloads-button {
+  position: relative;
+  display: grid;
+}
+
+.downloads-ring {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+  pointer-events: none;
+}
+
+.downloads-ring circle {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+}
+
+.downloads-ring circle + circle {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  transition: stroke-dasharray 200ms linear;
+}
+
+.downloads-ring[data-unknown] {
+  animation: tab-spin 1.2s linear infinite;
+}

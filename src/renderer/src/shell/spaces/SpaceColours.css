@@ -1,0 +1,22 @@
+.space-colours,
+.space-layer,
+.space-grain {
+  position: absolute;
+  inset: 0;
+}
+
+.space-colours {
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+/* Steep, so that both colours show in the sidebar and not only behind the page. */
+.space-layer {
+  background: linear-gradient(172deg in oklab, var(--from) 6%, var(--to) 94%);
+}
+
+.space-grain {
+  opacity: 0.3;
+  mix-blend-mode: soft-light;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}

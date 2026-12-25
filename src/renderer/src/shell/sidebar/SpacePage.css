@@ -1,0 +1,39 @@
+.space-page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  /* The scrollbar's gutter is the margin on the right. */
+  padding: 0 0 12px 8px;
+  overflow: hidden auto;
+  color: var(--ink);
+  scrollbar-gutter: stable;
+}
+
+.space-page::-webkit-scrollbar {
+  width: 8px;
+}
+
+.space-page::-webkit-scrollbar-thumb {
+  border-width: 2px;
+  background-color: transparent;
+}
+
+.space-page:hover::-webkit-scrollbar-thumb {
+  background-color: var(--line);
+}
+
+.space-page > * {
+  flex: none;
+}
+
+.tab-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tab-list:focus-visible {
+  outline: none;
+}

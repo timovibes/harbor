@@ -1,0 +1,55 @@
+.menu {
+  position: absolute;
+  right: 8px;
+  bottom: 44px;
+  left: 8px;
+  z-index: var(--z-pop);
+  display: flex;
+  flex-direction: column;
+  max-width: 260px;
+  padding: 5px;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  color: var(--ink);
+  transform-origin: 14px 100%;
+  -webkit-app-region: no-drag;
+}
+
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 9px;
+  text-align: left;
+}
+
+.menu button span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu button svg {
+  color: var(--ink-3);
+}
+
+.menu button:focus {
+  outline: none;
+  background: var(--row-active);
+}
+
+.menu small {
+  color: var(--ink-3);
+  font-size: 11px;
+}
+
+.menu hr {
+  width: calc(100% - 18px);
+  margin: 4px 9px;
+  border: 0;
+  border-top: 1px solid var(--line);
+}

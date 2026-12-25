@@ -1,0 +1,42 @@
+.today-divider {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  margin: 0 6px 0 10px;
+}
+
+.today-divider::before {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.today-divider button {
+  height: 20px;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 6px;
+  color: var(--ink-3);
+  font-size: 12px;
+  -webkit-app-region: no-drag;
+  transition: background-color 120ms;
+}
+
+.today-divider button:hover {
+  background: var(--row-hover);
+  color: var(--ink);
+}
+
+.new-tab {
+  color: var(--ink-3);
+}
+
+.new-tab:hover {
+  color: var(--ink);
+}
+
+.new-tab[data-active] {
+  background: var(--row-active);
+  color: var(--ink);
+}

@@ -1,0 +1,13 @@
+.tab-spinner {
+  flex: none;
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: tab-spin 800ms linear infinite;
+}
+
+@keyframes tab-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}

@@ -1,0 +1,121 @@
+.url-pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding-right: 5px;
+  overflow: hidden;
+  border-radius: var(--r-row);
+  background: var(--row-hover);
+  color: var(--ink-2);
+  -webkit-app-region: no-drag;
+  transition: background-color 120ms;
+}
+
+.url-pill:hover {
+  background: var(--row-active);
+}
+
+.url-open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 100%;
+  padding-left: 11px;
+  border-radius: inherit;
+  text-align: left;
+}
+
+.url-open:focus-visible {
+  outline-offset: -2px;
+}
+
+.url-host {
+  display: flex;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.url-subdomain,
+.url-domain,
+.url-hint {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.url-subdomain {
+  min-width: 0;
+}
+
+.url-domain {
+  flex: none;
+  max-width: 100%;
+  color: var(--ink);
+  /* Cuts off the start, because the end of a name says whose site it is. */
+  direction: rtl;
+}
+
+.url-hint {
+  color: var(--ink-3);
+}
+
+.url-security {
+  color: var(--ink-3);
+}
+
+.url-security[data-warn] {
+  color: var(--danger);
+}
+
+.url-blocked,
+.url-zoom {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 6px;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.url-zoom:hover {
+  background: var(--row-active);
+  color: var(--ink);
+}
+
+.url-actions {
+  display: none;
+}
+
+.url-pill:is(:hover, :focus-within) .url-actions {
+  display: flex;
+}
+
+.url-pill:is(:hover, :focus-within) .url-blocked {
+  display: none;
+}
+
+/* A thin tide line along the bottom while the page loads. */
+.url-pill[data-loading]::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent) 0 0 / 50% 100% no-repeat;
+  animation: url-loading 1.1s ease-in-out infinite;
+}
+
+@keyframes url-loading {
+  from {
+    background-position-x: -100%;
+  }
+  to {
+    background-position-x: 200%;
+  }
+}

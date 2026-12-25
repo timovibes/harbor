@@ -1,0 +1,25 @@
+.resize-handle {
+  position: absolute;
+  top: 12px;
+  right: 0;
+  bottom: 12px;
+  width: 8px;
+  border-radius: 4px;
+  cursor: col-resize;
+  touch-action: none;
+  -webkit-app-region: no-drag;
+}
+
+.resize-handle::after {
+  content: '';
+  position: absolute;
+  inset: 0 3px;
+  border-radius: 1px;
+  background: var(--ink-3);
+  opacity: 0;
+  transition: opacity 120ms 60ms;
+}
+
+.resize-handle:is(:hover, :active)::after {
+  opacity: 0.5;
+}

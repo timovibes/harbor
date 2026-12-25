@@ -1,0 +1,53 @@
+.favorites {
+  display: grid;
+  gap: 6px;
+}
+
+.favorite-cell {
+  position: relative;
+}
+
+.favorite {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 42px;
+  border-radius: var(--r-card);
+  background: var(--row-hover);
+  -webkit-app-region: no-drag;
+  transition:
+    background-color 120ms,
+    scale 160ms var(--ease-out);
+}
+
+.favorite:hover {
+  background: var(--row-active);
+}
+
+.favorite:active {
+  scale: 0.96;
+}
+
+.favorite[data-current] {
+  background: var(--paper);
+  box-shadow: var(--shadow-row);
+}
+
+.favorite-cell .tab-audio {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+}
+
+.favorites-empty,
+.drop-here {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 42px;
+  border: 1.5px dashed var(--line);
+  border-radius: var(--r-card);
+  color: var(--ink-3);
+  font-size: 12px;
+}

@@ -1,0 +1,30 @@
+.folder {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.folder-header {
+  font-weight: 550;
+}
+
+.folder-chevron {
+  color: var(--ink-3);
+  transition: rotate 200ms var(--ease-out);
+}
+
+[aria-expanded='true'] > .folder-chevron {
+  rotate: 90deg;
+}
+
+.folder-count {
+  padding-right: 8px;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.folder-children {
+  padding-left: 16px;
+}
