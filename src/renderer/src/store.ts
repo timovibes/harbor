@@ -1,0 +1,104 @@
+import type { Command, UiEvent } from '@shared/ipc'
+import type { FindResult, Id, Snapshot, Space, Tab } from '@shared/types'
+import { create } from 'zustand'
+
+/** Mirror of the main process state. Never mutate it: send a Command instead. */
+export const useSnapshot = create<{ snapshot: Snapshot | null }>(() => ({ snapshot: null }))
+
+export const send = (command: Command): void => window.harbor.send(command)
+
+export type Panel = 'history' | 'downloads' | 'archive' | 'settings' | 'shortcuts'
+export type Dialog =
+  | { kind: 'space'; spaceId: Id | null }
+  | { kind: 'folder'; folderId: Id | null }
+  | { kind: 'rename-tab'; tabId: Id }
+
+export interface Toast {
+  id: number
+  message: string
+  tone: 'info' | 'success' | 'error'
+  action?: { label: string; command: Command }
+}
+
+/** State that only the renderer cares about. */
+interface UiState {
+  commandBar: null | 'newTab' | 'editUrl'
+  panel: Panel | null
+  dialog: Dialog | null
+  assistantOpen: boolean
+  findOpen: boolean
+  findResult: FindResult | null
+  /** The hidden sidebar is temporarily showing because the pointer is at the edge. */
+  sidebarPeek: boolean
+  toasts: Toast[]
+}
+
+export const useUi = create<UiState>(() => ({
+  commandBar: null,
+  panel: null,
+  dialog: null,
+  assistantOpen: false,
+  findOpen: false,
+  findResult: null,
+  sidebarPeek: false,
+  toasts: []
+}))
+
+let toastId = 0
+export function toast(message: string, tone: Toast['tone'] = 'info', action?: Toast['action']): void {
+  const id = ++toastId
+  useUi.setState((s) => ({ toasts: [...s.toasts, { id, message, tone, action }].slice(-3) }))
+  setTimeout(() => dismissToast(id), action ? 7000 : 4000)
+}
+export const dismissToast = (id: number): void =>
+  useUi.setState((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) }))
+
+/** Anything here floats over web content, so the UI view has to be raised above it. */
+export const needsOverlay = (s: UiState): boolean =>
+  s.commandBar !== null || s.panel !== null || s.dialog !== null || s.sidebarPeek
+
+export function handleUiAction(event: Extract<UiEvent, { type: 'ui' }>): void {
+  const set = useUi.setState
+  switch (event.action) {
+    case 'commandBar.newTab':
+      return set({ commandBar: 'newTab', panel: null, dialog: null })
+    case 'commandBar.editUrl':
+      return set({ commandBar: 'editUrl', panel: null, dialog: null })
+    case 'find.open':
+      return set({ findOpen: true })
+    case 'sidebar.toggle': {
+      const hidden = useSnapshot.getState().snapshot?.settings.sidebarHidden ?? false
+      set({ sidebarPeek: false })
+      return send({ type: 'settings.update', patch: { sidebarHidden: !hidden } })
+    }
+    case 'assistant.toggle':
+      return set((s) => ({ assistantOpen: !s.assistantOpen }))
+    case 'panel.history':
+    case 'panel.downloads':
+    case 'panel.archive':
+    case 'panel.settings':
+    case 'panel.shortcuts':
+      return set({ panel: event.action.slice('panel.'.length) as Panel, commandBar: null, dialog: null })
+    case 'space.new':
+      return set({ dialog: { kind: 'space', spaceId: null }, commandBar: null })
+    case 'space.edit':
+      return set({ dialog: { kind: 'space', spaceId: event.targetId ?? null }, commandBar: null })
+    case 'folder.new':
+      return set({ dialog: { kind: 'folder', folderId: null }, commandBar: null })
+    case 'folder.rename':
+      return set({ dialog: { kind: 'folder', folderId: event.targetId ?? null }, commandBar: null })
+    case 'tab.rename':
+      if (event.targetId) set({ dialog: { kind: 'rename-tab', tabId: event.targetId }, commandBar: null })
+      return
+  }
+}
+
+export const activeSpace = (s: Snapshot): Space =>
+  s.workspace.spaces.find((sp) => sp.id === s.workspace.activeSpaceId) ?? s.workspace.spaces[0]!
+
+export const activeTab = (s: Snapshot): Tab | null => {
+  const id = activeSpace(s).activeTabId
+  return id ? (s.workspace.tabs[id] ?? null) : null
+}
+
+export const tabTitle = (t: Tab): string => t.customTitle || t.title || t.url || 'New tab'
