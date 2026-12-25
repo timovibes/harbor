@@ -3,9 +3,9 @@ import type { Id, Rect, Snapshot } from '@shared/types'
 import { visibleTabs } from '@shared/workspace'
 import { activeSpace, useSnapshot } from '../../store'
 import { type Size, useSize } from '../useSize'
-import { EmptyState } from './EmptyState'
 import { ErrorPage } from './ErrorPage'
 import { PeekFrame } from './PeekFrame'
+import { StartPage } from './StartPage'
 import './content.css'
 
 interface Pane {
@@ -35,10 +35,19 @@ export function ContentPages() {
 
   return (
     <div ref={ref} className="content-pages">
-      {activeSpace(snapshot).activeTabId === null && <EmptyState space={activeSpace(snapshot)} isPrivate={snapshot.private} />}
+      {activeSpace(snapshot).activeTabId === null && (
+        <StartPage key={snapshot.workspace.activeSpaceId} snapshot={snapshot} tabId={null} />
+      )}
       {size &&
         panes(snapshot, size).map(({ tabId, rect }) => {
           const runtime = snapshot.runtime[tabId]
+          if (runtime?.start && !runtime.error) {
+            return (
+              <div key={tabId} className="content-pane" data-start style={placeAt(rect)}>
+                <StartPage snapshot={snapshot} tabId={tabId} />
+              </div>
+            )
+          }
           return (
             runtime?.error && (
               <div key={tabId} className="content-pane" style={placeAt(rect)}>

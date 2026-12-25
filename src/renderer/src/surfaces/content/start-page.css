@@ -1,0 +1,261 @@
+.start-page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(24px, 13vh, 128px) 24px 32px;
+  overflow: hidden auto;
+}
+
+.start-page > * {
+  flex: none;
+  max-width: 100%;
+}
+
+.start-page h1 {
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  text-align: center;
+}
+
+.start-question {
+  margin-top: 6px;
+  color: var(--ink-2);
+  font-size: 15px;
+  text-align: center;
+}
+
+/* Search */
+
+.start-search {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 640px;
+  height: 60px;
+  margin-top: 30px;
+  padding: 0 16px 0 20px;
+  border-radius: 20px;
+  isolation: isolate;
+}
+
+/* A field has to be calmer than other glass. */
+.start-search > .glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--field);
+}
+
+.start-search:has(> input:focus-visible) {
+  box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--accent) 70%, transparent);
+}
+
+.start-search-icon {
+  color: var(--ink-2);
+}
+
+.start-search .command-bar-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+}
+
+.start-search .command-bar-input::placeholder {
+  color: var(--ink-2);
+}
+
+.start-search .command-bar-results {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  left: 0;
+  border-radius: var(--r-pop);
+  background: color-mix(in oklab, var(--surface) 86%, transparent);
+  box-shadow: var(--shadow-pop);
+  backdrop-filter: blur(22px) saturate(1.6);
+  overflow: hidden;
+}
+
+.start-search:not(:focus-within) .command-bar-results {
+  display: none;
+}
+
+.start-search .command-bar-list {
+  height: auto;
+  max-height: min(376px, 46vh);
+}
+
+/* Sites */
+
+.start-sites {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px 12px;
+  margin-top: 34px;
+}
+
+.start-site {
+  width: 92px;
+  padding: 4px 0;
+  border-radius: var(--r-card);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.start-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 8px;
+  border-radius: 20px;
+  color: var(--ink);
+  isolation: isolate;
+  transition: translate 200ms var(--ease-out);
+}
+
+.start-page :is(.start-tile, .start-card) > .glass {
+  background: var(--tile);
+  box-shadow: var(--shadow-tile);
+  transition: background-color 120ms;
+}
+
+.start-site:hover .start-tile {
+  translate: 0 -2px;
+}
+
+.start-page :is(.start-site:hover .start-tile, .start-card:hover) > .glass {
+  background: var(--paper);
+}
+
+.start-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.start-site:hover .start-name {
+  color: var(--ink);
+}
+
+/* What was open last */
+
+.start-recent {
+  width: 760px;
+  margin-top: 36px;
+}
+
+.start-recent h2 {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.start-recent > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.start-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  max-width: 380px;
+  padding: 16px;
+  border-radius: 18px;
+  isolation: isolate;
+  text-align: left;
+}
+
+.start-card > span:last-child {
+  min-width: 0;
+}
+
+.start-card b,
+.start-card small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.start-card b {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.start-card small {
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+
+.start-search .command-bar-input:placeholder-shown {
+  text-overflow: ellipsis;
+}
+
+/* Small windows */
+
+@media (width < 1000px), (height < 680px) {
+  .start-page {
+    padding: clamp(16px, 7vh, 64px) 20px 24px;
+  }
+
+  .start-page h1 {
+    font-size: 30px;
+  }
+
+  .start-search {
+    height: 52px;
+    margin-top: 20px;
+    border-radius: 18px;
+  }
+
+  .start-search .command-bar-input {
+    font-size: 15px;
+  }
+
+  .start-sites {
+    gap: 10px 0;
+    margin-top: 22px;
+  }
+
+  .start-site {
+    width: 86px;
+  }
+
+  .start-tile {
+    width: 52px;
+    height: 52px;
+    margin-bottom: 6px;
+    border-radius: 16px;
+  }
+
+  .start-recent {
+    margin-top: 24px;
+  }
+
+  .start-recent > div {
+    gap: 10px;
+  }
+
+  .start-card {
+    padding: 12px 14px;
+    border-radius: 16px;
+  }
+}
