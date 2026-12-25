@@ -1,11 +1,11 @@
-import type { FindResult, HistoryEntry, Id, PinnedNode, Rect, Settings, Snapshot, SpaceTheme, TabSection } from './types'
+import type { FindResult, HistoryEntry, Id, PinnedNode, Rect, SavedPermission, Settings, Snapshot, SpaceTheme, TabSection } from './types'
 
 /**
  * Three channels, all typed here:
  *   command  renderer -> main, fire and forget; results show up in the next snapshot
  *   query    renderer -> main, awaits an answer
  *   event    main -> renderer, one-off things that are not state
- * plus `snapshot`, main -> renderer, sent (coalesced per frame) after any change.
+ * plus `snapshot`, main -> renderer, with the parts that changed (see snapshot-changes.ts), coalesced per frame.
  */
 export const CHANNEL = {
   command: 'harbor:command',
@@ -71,8 +71,8 @@ export type Command =
   | { type: 'space.delete'; spaceId: Id }
   | { type: 'space.contextMenu'; spaceId: Id }
   // split view
-  /** Shows `tabId` beside the active tab, or adds it to the active split. */
-  | { type: 'split.add'; tabId: Id; direction?: 'row' | 'column' }
+  /** Shows `tabId` beside the active tab, or adds it to the active split, at `index` or else right after the active tab. */
+  | { type: 'split.add'; tabId: Id; direction?: 'row' | 'column'; index?: number }
   | { type: 'split.resize'; splitId: Id; sizes: number[] }
   | { type: 'split.setDirection'; splitId: Id; direction: 'row' | 'column' }
   | { type: 'split.removeTab'; tabId: Id }
@@ -100,6 +100,10 @@ export type Command =
   // misc
   | { type: 'settings.update'; patch: Partial<Settings> }
   | { type: 'permission.answer'; requestId: Id; allow: boolean; remember: boolean }
+  /** Forgets a remembered answer, and what open tabs decided from it. */
+  | { type: 'permission.forget'; profileId: Id; origin: string; capability: string }
+  | { type: 'signIn.answer'; requestId: Id; username: string; password: string }
+  | { type: 'signIn.cancel'; requestId: Id }
   | { type: 'download.pause'; id: Id }
   | { type: 'download.resume'; id: Id }
   | { type: 'download.cancel'; id: Id }
@@ -108,9 +112,6 @@ export type Command =
   | { type: 'download.clearFinished' }
   | { type: 'history.delete'; url: string }
   | { type: 'data.clear'; what: Array<'history' | 'cookies' | 'cache'>; since: 'hour' | 'day' | 'all' }
-  | { type: 'assistant.send'; conversationId: Id; text: string; includePage: boolean }
-  | { type: 'assistant.stop'; conversationId: Id }
-  | { type: 'assistant.reset'; conversationId: Id }
 
 export type CommandType = Command['type']
 export type CommandOf<T extends CommandType> = Extract<Command, { type: T }>
@@ -121,8 +122,8 @@ export interface QueryMap {
   'history.search': { args: { query: string; limit: number; offset?: number }; result: HistoryEntry[] }
   /** Search-engine suggestions; [] when the setting is off or the window is private. */
   'suggest.search': { args: { query: string }; result: string[] }
-  /** Stores the key encrypted with the OS keyring. Never readable back. */
-  'assistant.setKey': { args: { key: string | null }; result: { ok: boolean; message: string } }
+  /** Sorted by origin. [] in a private window. */
+  'permissions.saved': { args: Record<string, never>; result: SavedPermission[] }
   'app.info': { args: Record<string, never>; result: { version: string; electron: string; chrome: string } }
 }
 
@@ -134,7 +135,6 @@ export type UiAction =
   | 'commandBar.editUrl'
   | 'find.open'
   | 'sidebar.toggle'
-  | 'assistant.toggle'
   | 'panel.history'
   | 'panel.downloads'
   | 'panel.archive'
@@ -150,9 +150,6 @@ export type UiEvent =
   | { type: 'ui'; action: UiAction; targetId?: Id }
   | { type: 'toast'; message: string; tone: 'info' | 'success' | 'error'; action?: { label: string; command: Command } }
   | { type: 'find.result'; result: FindResult }
-  | { type: 'assistant.delta'; conversationId: Id; text: string }
-  | { type: 'assistant.done'; conversationId: Id; stopped: boolean }
-  | { type: 'assistant.error'; conversationId: Id; message: string; needsKey: boolean }
 
 /** What the preload script exposes as window.harbor. */
 export interface HarborBridge {

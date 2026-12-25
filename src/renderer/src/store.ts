@@ -25,7 +25,6 @@ interface UiState {
   commandBar: null | 'newTab' | 'editUrl'
   panel: Panel | null
   dialog: Dialog | null
-  assistantOpen: boolean
   findOpen: boolean
   findResult: FindResult | null
   /** The hidden sidebar is temporarily showing because the pointer is at the edge. */
@@ -37,7 +36,6 @@ export const useUi = create<UiState>(() => ({
   commandBar: null,
   panel: null,
   dialog: null,
-  assistantOpen: false,
   findOpen: false,
   findResult: null,
   sidebarPeek: false,
@@ -54,8 +52,15 @@ export const dismissToast = (id: number): void =>
   useUi.setState((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) }))
 
 /** Anything here floats over web content, so the UI view has to be raised above it. */
-export const needsOverlay = (s: UiState): boolean =>
-  s.commandBar !== null || s.panel !== null || s.dialog !== null || s.sidebarPeek
+export const needsOverlay = (s: UiState): boolean => hasOpened(s) || s.sidebarPeek
+
+/** Whether the user has opened something that takes the front of the window, and with it the keyboard. */
+export const hasOpened = (s: UiState): boolean => s.commandBar !== null || s.panel !== null || s.dialog !== null
+
+/** The same, but also true while a site asks for a password. */
+export const isSurfaceOpen = (): boolean => hasOpened(useUi.getState()) || isSigningIn(useSnapshot.getState())
+
+export const isSigningIn = ({ snapshot }: { snapshot: Snapshot | null }): boolean => (snapshot?.signIn ?? null) !== null
 
 export function handleUiAction(event: Extract<UiEvent, { type: 'ui' }>): void {
   const set = useUi.setState
@@ -65,14 +70,12 @@ export function handleUiAction(event: Extract<UiEvent, { type: 'ui' }>): void {
     case 'commandBar.editUrl':
       return set({ commandBar: 'editUrl', panel: null, dialog: null })
     case 'find.open':
-      return set({ findOpen: true })
+      return openFind()
     case 'sidebar.toggle': {
       const hidden = useSnapshot.getState().snapshot?.settings.sidebarHidden ?? false
       set({ sidebarPeek: false })
       return send({ type: 'settings.update', patch: { sidebarHidden: !hidden } })
     }
-    case 'assistant.toggle':
-      return set((s) => ({ assistantOpen: !s.assistantOpen }))
     case 'panel.history':
     case 'panel.downloads':
     case 'panel.archive':
@@ -91,6 +94,17 @@ export function handleUiAction(event: Extract<UiEvent, { type: 'ui' }>): void {
       if (event.targetId) set({ dialog: { kind: 'rename-tab', tabId: event.targetId }, commandBar: null })
       return
   }
+}
+
+/** Finding is about what is in front: the open panel if there is one, or else the page. */
+function openFind(): void {
+  const { snapshot } = useSnapshot.getState()
+  if (isSurfaceOpen()) {
+    const front = [...document.querySelectorAll('.scrim')].at(-1)
+    const search = front?.querySelector<HTMLInputElement>('.panel-tools input')
+    search?.focus()
+    search?.select()
+  } else if (snapshot && activeTab(snapshot)) useUi.setState({ findOpen: true })
 }
 
 export const activeSpace = (s: Snapshot): Space =>

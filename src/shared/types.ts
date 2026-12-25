@@ -130,7 +130,6 @@ export interface Settings {
   sidebarWidth: number
   sidebarHidden: boolean
   askWhereToSave: boolean
-  assistantModel: string
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -141,8 +140,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sleepAfterMinutes: 60,
   sidebarWidth: 248,
   sidebarHidden: false,
-  askWhereToSave: false,
-  assistantModel: ''
+  askWhereToSave: false
 }
 
 export const SIDEBAR_MIN = 200
@@ -168,6 +166,8 @@ export interface DownloadItem {
   /** 0 when the server did not say. */
   total: number
   state: 'progressing' | 'paused' | 'completed' | 'cancelled' | 'interrupted'
+  /** An interrupted download that can still go on where it stopped. False once it is final. */
+  canResume: boolean
   startedAt: number
 }
 
@@ -176,9 +176,29 @@ export interface PermissionRequest {
   tabId: Id
   /** e.g. "meet.example.com" */
   host: string
-  kind: 'camera' | 'microphone' | 'camera-microphone' | 'geolocation' | 'notifications' | 'clipboard-read' | 'open-external'
+  kind: 'camera' | 'microphone' | 'camera-microphone' | 'geolocation' | 'notifications' | 'clipboard-read' | 'open-external' | 'multiple-downloads'
   /** For open-external: the full URL, e.g. mailto:... */
   detail: string | null
+}
+
+/** An answer the user asked Harbor to remember. */
+export interface SavedPermission {
+  profileId: Id
+  origin: string
+  capability: string
+  allow: boolean
+}
+
+/** A site or proxy asking for a user name and password through HTTP. The answer never enters a snapshot. */
+export interface SignInRequest {
+  id: Id
+  tabId: Id
+  /** With the port when it is not the default one. */
+  host: string
+  realm: string
+  isProxy: boolean
+  /** False when the password would travel unencrypted. */
+  secure: boolean
 }
 
 export interface FindResult {
@@ -203,9 +223,9 @@ export interface Snapshot {
   settings: Settings
   downloads: DownloadItem[]
   permissions: PermissionRequest[]
+  /** The oldest unanswered one from the active tab, or from the peek over it. */
+  signIn: SignInRequest | null
   /** Tab shown in the floating peek card, not part of any list until promoted. */
   peekTabId: Id | null
-  /** False until a key is stored or found in the environment. */
-  assistantReady: boolean
   window: { maximized: boolean; fullscreen: boolean; focused: boolean }
 }

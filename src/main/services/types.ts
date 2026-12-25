@@ -1,6 +1,6 @@
 import type { Session, WebContents } from 'electron'
 import type {
-  DownloadItem, HistoryEntry, Id, PermissionRequest, SearchEngineId, Settings, WorkspaceState
+  DownloadItem, HistoryEntry, Id, PermissionRequest, SavedPermission, SearchEngineId, Settings, WorkspaceState
 } from '@shared/types'
 
 /** Unsubscribes. */
@@ -9,8 +9,10 @@ export type Off = () => void
 export interface StorageService {
   /** null when missing or unreadable. A corrupt file is kept beside it as *.corrupt, never overwritten silently. */
   loadWorkspace(): WorkspaceState | null
-  /** Debounced, atomic (write temp file, fsync, rename). */
-  saveWorkspace(state: WorkspaceState): void
+  /** Debounced, atomic (write temp file, fsync, rename). 'later' (about 30 s) is for titles, icons and times. */
+  saveWorkspace(state: WorkspaceState, urgency?: 'soon' | 'later'): void
+  /** Fires once per run of failed writes. Writing is retried until it works. */
+  onSaveFailed(listener: () => void): Off
   loadSettings(): Settings
   saveSettings(settings: Settings): void
   /** Writes anything pending right now, synchronously. Called on quit. */
@@ -36,8 +38,14 @@ export interface ShieldService {
   onBlocked(listener: (webContentsId: number) => void): Off
 }
 
+/** Decides whether a page may start a download. `contents` is null when the page is already gone. */
+export type DownloadGuard = (contents: WebContents | null) => boolean | Promise<boolean>
+
 export interface DownloadService {
-  attach(session: Session): void
+  attach(session: Session, guard: DownloadGuard): void
+  /** Running or paused, but not finished. */
+  activeCount(): number
+  cancelAll(): void
   setAskWhereToSave(ask: boolean): void
   list(): DownloadItem[]
   onChange(listener: () => void): Off
@@ -59,6 +67,15 @@ export interface PermissionService {
   answer(requestId: Id, allow: boolean, remember: boolean): void
   /** Asks before handing a non-web URL (mailto:, tel:, zoommtg: ...) to the OS. */
   requestExternal(tabId: Id, pageUrl: string, targetUrl: string): void
+  /** Asks once per page whether it may download several files. */
+  requestDownloads(contents: WebContents): Promise<boolean>
+  /** Whether the page was given the camera or microphone since its last navigation. */
+  usesDevices(contents: WebContents): boolean
+  allowsNotifications(contents: WebContents): boolean
+  /** Fires when a page asked to share the screen, which Harbor cannot do yet. */
+  onScreenShareRefused(listener: (tabId: Id) => void): Off
+  saved(): SavedPermission[]
+  forget(profileId: Id, origin: string, capability: string): void
   /** Denies and drops everything a closed tab was waiting on. */
   dropTab(tabId: Id): void
 }
@@ -71,26 +88,4 @@ export interface SuggestService {
 export interface FaviconService {
   /** Fetches through the page's own session; returns a data: URL of at most 64 KB, or null. */
   fetch(session: Session, urls: string[]): Promise<string | null>
-}
-
-export interface PageContext {
-  url: string
-  title: string
-  text: string
-  /** True when `text` was cut to fit. The UI says so. */
-  truncated: boolean
-}
-
-export interface AssistantHandlers {
-  onDelta(text: string): void
-  onDone(stopped: boolean): void
-  onError(message: string, needsKey: boolean): void
-}
-
-export interface AssistantService {
-  ready(): boolean
-  setKey(key: string | null): { ok: boolean; message: string }
-  send(conversationId: Id, text: string, page: PageContext | null, model: string, handlers: AssistantHandlers): void
-  stop(conversationId: Id): void
-  reset(conversationId: Id): void
 }
