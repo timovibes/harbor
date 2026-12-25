@@ -1,0 +1,38 @@
+import { SEARCH_ENGINES } from '@shared/address'
+import { DEFAULT_SETTINGS, SIDEBAR_MAX, SIDEBAR_MIN, type Settings } from '@shared/types'
+
+const ARCHIVE_HOURS: ReadonlyArray<Settings['archiveAfterHours']> = [0, 12, 24, 168]
+const SLEEP_MINUTES: ReadonlyArray<Settings['sleepAfterMinutes']> = [0, 15, 60, 240]
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
+/** Turns anything into complete, valid settings: bad values fall back to defaults and unknown keys are dropped. */
+export function sanitizeSettings(raw: unknown): Settings {
+  const input = isRecord(raw) ? raw : {}
+  const flag = (key: 'searchSuggestions' | 'blockTrackers' | 'sidebarHidden' | 'askWhereToSave'): boolean => {
+    const value = input[key]
+    return typeof value === 'boolean' ? value : DEFAULT_SETTINGS[key]
+  }
+  const engine = input.searchEngine
+  const width = input.sidebarWidth
+
+  return {
+    searchEngine:
+      typeof engine === 'string' && Object.hasOwn(SEARCH_ENGINES, engine)
+        ? (engine as Settings['searchEngine'])
+        : DEFAULT_SETTINGS.searchEngine,
+    searchSuggestions: flag('searchSuggestions'),
+    blockTrackers: flag('blockTrackers'),
+    archiveAfterHours:
+      ARCHIVE_HOURS.find((hours) => hours === input.archiveAfterHours) ?? DEFAULT_SETTINGS.archiveAfterHours,
+    sleepAfterMinutes:
+      SLEEP_MINUTES.find((minutes) => minutes === input.sleepAfterMinutes) ?? DEFAULT_SETTINGS.sleepAfterMinutes,
+    sidebarWidth:
+      typeof width === 'number' && Number.isFinite(width)
+        ? Math.round(Math.min(SIDEBAR_MAX, Math.max(SIDEBAR_MIN, width)))
+        : DEFAULT_SETTINGS.sidebarWidth,
+    sidebarHidden: flag('sidebarHidden'),
+    askWhereToSave: flag('askWhereToSave')
+  }
+}
