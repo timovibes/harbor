@@ -1,3 +1,6 @@
+/** Google's sign-in page, which refuses browsers that hide their name or change what the page does. */
+export const GOOGLE_SIGN_IN = 'https://accounts.google.com'
+
 /** The origin of an http(s) URL; null for opaque origins and everything else. */
 export function webOrigin(url: string | undefined): string | null {
   if (!url || !URL.canParse(url)) return null

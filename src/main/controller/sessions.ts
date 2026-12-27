@@ -1,5 +1,6 @@
 import type { Id } from '@shared/types'
 import { type Session, session, type WebContents } from 'electron'
+import { introduceToGoogle } from '../services/google-sign-in'
 import type { DownloadGuard, DownloadService, PermissionService, ShieldService } from '../services/types'
 
 type SiteData = 'cookies' | 'cache'
@@ -36,6 +37,7 @@ export class Sessions {
     this.prepared.add(target)
     const { shields, permissions, tabIdFor, mayDownload, downloadStarted } = this.hooks
     shields.attach(target)
+    introduceToGoogle(target)
     permissions.attach(target, tabIdFor)
     downloads.attach(target, mayDownload)
     target.on('will-download', (_event, _item, contents) => downloadStarted(contents))
