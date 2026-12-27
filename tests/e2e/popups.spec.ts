@@ -82,7 +82,10 @@ test('a page cannot hide a popup or block Harbor with it', async ({ win, site })
   const { id } = await win.open(site.url('evil'))
   const features = 'show=no,modal=yes,focusable=no,opacity=0,x=-3000,y=-3000,width=9000,height=300'
   await onClick(win, id, '#button', `window.opened = window.open('/popup', '', '${features}')`)
-  const info = await until('the popup opens', () => popup(win))
+  const info = await until('the popup shows', async () => {
+    const opened = await popup(win)
+    return opened?.visible ? opened : null
+  })
   expect(info).toMatchObject({ visible: true, focusable: true, opacity: 1, harborEnabled: true })
   expect(info.bounds.x).toBeGreaterThanOrEqual(0)
   expect(info.bounds.y).toBeGreaterThanOrEqual(0)

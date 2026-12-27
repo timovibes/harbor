@@ -163,10 +163,11 @@ export class Harbor {
 
   /** Quits the way a user does. */
   async quit(): Promise<void> {
-    await this.window.send({ type: 'app.quit' }).catch((error: unknown) => {
-      if (this.running) throw error
+    // The window can close before it answers. What counts is that the process ends.
+    const failure = await this.window.send({ type: 'app.quit' }).then(() => null, (error: unknown) => error)
+    await this.exited().catch((error: unknown) => {
+      throw failure ?? error
     })
-    await this.exited()
   }
 
   /** Ends the process if a test left it running. */
