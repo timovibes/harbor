@@ -221,6 +221,13 @@ export interface SignInRequest {
   secure: boolean
 }
 
+/** Whether there is a newer engine, which is how security fixes arrive. */
+export type UpdateStatus =
+  | { state: 'current' }
+  | { state: 'available'; version: string }
+  /** Nobody could say, for example without a connection. */
+  | { state: 'unknown' }
+
 export interface FindResult {
   tabId: Id
   query: string

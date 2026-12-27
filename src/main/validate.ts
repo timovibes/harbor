@@ -178,6 +178,7 @@ const COMMANDS: { [T in CommandType]: Shape<Omit<CommandOf<T>, 'type'>> } = {
   'window.close': {},
   'window.newPrivate': {},
   'app.quit': {},
+  'app.update': {},
   'focus.page': {},
   'settings.update': { patch: settings },
   'permission.answer': { requestId: id, allow: flag, remember: flag },
@@ -201,7 +202,8 @@ const QUERIES: { [N in QueryName]: Shape<QueryMap[N]['args']> } = {
   'icons.get': { hosts: list(name, 1000) },
   'suggest.search': { query: text(1000) },
   'permissions.saved': {},
-  'app.info': {}
+  'app.info': {},
+  'update.check': {}
 }
 
 /** A checked query, with its name and arguments kept together. */

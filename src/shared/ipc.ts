@@ -1,4 +1,4 @@
-import type { FindResult, HistoryEntry, Id, PinnedNode, Rect, SavedPermission, Settings, Snapshot, SpaceTheme, TabSection, TopSite } from './types'
+import type { FindResult, HistoryEntry, Id, PinnedNode, Rect, SavedPermission, Settings, Snapshot, SpaceTheme, TabSection, TopSite, UpdateStatus } from './types'
 
 /**
  * Three channels, all typed here:
@@ -95,6 +95,8 @@ export type Command =
   | { type: 'window.close' }
   | { type: 'window.newPrivate' }
   | { type: 'app.quit' }
+  /** Quits, brings the engine up to date and opens Harbor again. */
+  | { type: 'app.update' }
   /** Gives keyboard focus back to the active page. */
   | { type: 'focus.page' }
   // misc
@@ -129,6 +131,7 @@ export interface QueryMap {
   /** Sorted by origin. [] in a private window. */
   'permissions.saved': { args: Record<string, never>; result: SavedPermission[] }
   'app.info': { args: Record<string, never>; result: { version: string; electron: string; chrome: string } }
+  'update.check': { args: Record<string, never>; result: UpdateStatus }
 }
 
 export type QueryName = keyof QueryMap

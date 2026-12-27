@@ -19,9 +19,13 @@ import { createShields } from './services/shields'
 import { createStorage } from './services/storage'
 import { createSuggest } from './services/suggest'
 import type { DownloadService } from './services/types'
+import { checkForUpdate, updateAfterQuit } from './services/updates'
 import { parseCommand } from './validate'
 
 const HOUR = 60 * 60 * 1000
+/** Not right after the start, when there is enough to do. */
+const FIRST_UPDATE_CHECK = 60 * 1000
+const UPDATE_CHECK_INTERVAL = 24 * HOUR
 const RANGES = { hour: HOUR, day: 24 * HOUR }
 
 /** The whole application: the services, and every open window. */
@@ -33,6 +37,9 @@ class Harbor implements AppContext {
   private readonly controllers = new Set<BrowserController>()
   private isQuitting = false
   private isAsking = false
+  private isUpdating = false
+  /** The user has been told about this version. */
+  private announced: string | null = null
 
   constructor() {
     const data = app.getPath('userData')
@@ -65,6 +72,8 @@ class Harbor implements AppContext {
       preload: join(import.meta.dirname, '../preload/index.cjs')
     }
     serveUi(this.ui.session, resolve(import.meta.dirname, '../renderer'))
+    setTimeout(() => void this.announceUpdate(), FIRST_UPDATE_CHECK).unref()
+    setInterval(() => void this.announceUpdate(), UPDATE_CHECK_INTERVAL).unref()
   }
 
   /** The first answer that is not null. */
@@ -139,8 +148,23 @@ class Harbor implements AppContext {
     app.quit()
   }
 
+  update(): void {
+    this.isUpdating = true
+    app.quit()
+  }
+
+  private async announceUpdate(): Promise<void> {
+    const status = await checkForUpdate()
+    if (status.state !== 'available' || status.version === this.announced) return
+    const controller = this.ask((each) => (each.isPrivate ? null : each))
+    if (!controller) return
+    this.announced = status.version
+    controller.toast('A safety update for Harbor is ready', 'info', { label: 'Update and reopen', command: { type: 'app.update' } })
+  }
+
   /** For the end of the session, which must not wait for an answer. */
   quitNow(): void {
+    this.isUpdating = false
     this.isQuitting = true
     app.quit()
   }
@@ -152,6 +176,7 @@ class Harbor implements AppContext {
     const { window } = open.find((controller) => controller.window.isFocused()) ?? first
     const ending = new Set([this.services.downloads, ...open.map(({ downloads }) => downloads)])
     this.isQuitting = this.mayCancel(ending, window, 'Quit')
+    if (!this.isQuitting) this.isUpdating = false
     return this.isQuitting
   }
 
@@ -186,6 +211,7 @@ class Harbor implements AppContext {
   shutDown(): void {
     this.services.storage.flush()
     this.services.history.close()
+    if (this.isUpdating) updateAfterQuit(app.getAppPath())
   }
 
   openControllers(): BrowserController[] {

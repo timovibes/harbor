@@ -28,4 +28,6 @@ export interface AppContext {
   mayClose(controller: BrowserController): boolean
   clearData(command: CommandOf<'data.clear'>): Promise<void>
   quit(): void
+  /** Quits, brings the engine up to date and opens Harbor again. */
+  update(): void
 }

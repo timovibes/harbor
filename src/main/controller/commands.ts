@@ -163,6 +163,7 @@ const HANDLERS: Handlers = {
   'window.close': (c) => c.window.close(),
   'window.newPrivate': (c) => c.app.openPrivateWindow(),
   'app.quit': (c) => c.app.quit(),
+  'app.update': (c) => c.app.update(),
   'focus.page': (c) => c.focusPage(),
 
   'settings.update': (c, { patch }) => c.app.settings.update(patch),
