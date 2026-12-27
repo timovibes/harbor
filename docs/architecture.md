@@ -186,6 +186,9 @@ Session partitions: `persist:profile-<id>` for regular profiles, `private-<windo
   such a tab still comes to the front, and a popup only if its referrer is the page or the page has no such frames.
 - An answer that is not remembered lasts until the tab leaves the site. The prompt's Allow button ignores clicks for its
   first half second, and after an answer a tab's further links to other apps are ignored for two seconds.
+- Harbor leaves its name out of the user agent, because sites treat unknown browsers as unsupported. Requests to
+  `accounts.google.com` are the exception: Google asks for the real name there, so `services/google-sign-in.ts` adds it.
+  The blocker leaves everything that page loads alone.
 - Certificate errors are shown as an error page. There is no bypass.
 - HTTP sign-in (`controller/sign-ins.ts`) asks one question at a time, for the active tab or the peek over it. It ends
   when the page navigates or closes. Only the page itself and the address it is on its way to can ask, not a file or

@@ -14,7 +14,7 @@ It is a personal project at version 0.1. It works, but it has had far less testi
 - **Command bar.** One field to open an address, search the web, switch to an open tab or find a page in your history.
 - **Split view.** Two or three pages next to each other, side by side or stacked, with gaps you can drag.
 - **Peek.** Shift+click a link to look at it in a floating card, then close it, keep it as a tab or put it beside the current page.
-- **Tracker and ad blocking.** On from the first launch, with a count for each page.
+- **Tracker and ad blocking.** On from the first launch, with a count for each page. Google's sign-in page is left alone.
 - **Private windows.** Kept in memory only.
 - **The usual things.** History, downloads, find in page, zoom, permission prompts, mute, and sleep for tabs you have not used in a while.
 
@@ -122,6 +122,7 @@ They work wherever the keyboard focus is, including inside a page.
 
 - No browser extensions, password manager, sync or import from other browsers.
 - No warnings about known dangerous sites, which mainstream browsers get from a service such as Google Safe Browsing.
+- No promise that you can sign in to a Google account. Google refuses browsers built on frameworks such as Electron. Harbor gives its real name on that page, as Google asks, but the answer may still be no.
 - No screen sharing, so you cannot present in a video call. Harbor tells you when a site tries.
 - No playback of copy-protected video, so most film and series services will not work.
 - No automatic updates. Security fixes in Chromium arrive only when you update Electron and rebuild, so do that often: `npm install --save-dev electron@latest && npx install-electron`, then `npm run build` and the tests. Electron fixes only its newest major versions, so moving to a new one every couple of months is part of staying safe. `npm update` alone never does that.
