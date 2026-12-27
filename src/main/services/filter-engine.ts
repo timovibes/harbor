@@ -1,5 +1,6 @@
 import { type ElectronRequestType, FiltersEngine, Request } from '@ghostery/adblocker'
 import { TRACKER_HOSTS, TRACKER_PATHS } from './tracker-list'
+import { GOOGLE_SIGN_IN } from './web-origins'
 
 /** Harbor filters network requests only, so the much larger set of element-hiding rules is never loaded. */
 const NETWORK_ONLY = { loadCosmeticFilters: false, loadCSPFilters: false, loadPreprocessors: true }
@@ -40,7 +41,7 @@ export function compileFilters(lists: string, resources: string): Uint8Array {
 }
 
 export function judge(engine: FiltersEngine, { id, url, source, type }: FilterRequest): Verdict {
-  if (type === 'mainFrame') return { action: 'allow' }
+  if (type === 'mainFrame' || source === GOOGLE_SIGN_IN) return { action: 'allow' }
   const start = url.slice(0, MAX_URL_LENGTH)
   const { match, redirect, rewrite } = engine.match(
     Request.fromRawDetails({ requestId: id, url: start, sourceUrl: source, type })

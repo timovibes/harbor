@@ -79,6 +79,14 @@ describe('compiled lists', () => {
     expect(judge(engine, request('https://chromium-only.example/x.js'))).toEqual({ action: 'block' })
   })
 
+  it('blocks nothing for Google’s sign-in page, and only for that page', () => {
+    const from = (source: string) => judge(engine, request('https://ads.example/x.js', { source }))
+    expect(from('https://accounts.google.com')).toEqual({ action: 'allow' })
+    expect(from('https://www.google.com')).toEqual({ action: 'block' })
+    expect(from('http://accounts.google.com')).toEqual({ action: 'block' })
+    expect(from('https://accounts.google.com.evil.example')).toEqual({ action: 'block' })
+  })
+
   it('serves stand-ins and removes tracking parameters', () => {
     const stub = judge(engine, request('https://stub.example/lib.js'))
     expect(stub.action === 'replace' && stub.dataUrl).toMatch(/^data:application\/javascript/)
