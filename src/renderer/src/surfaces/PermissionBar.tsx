@@ -37,7 +37,7 @@ function Question({ request, canRemember }: { request: PermissionRequest; canRem
           <span className="permission-detail">{request.detail}</span>
         )}
       </div>
-      {canRemember && (
+      {canRemember && request.kind !== 'screen' && (
         <label className="permission-remember">
           <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
           Remember for this site

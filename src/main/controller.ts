@@ -577,9 +577,6 @@ export class BrowserController {
           this.toast(`Downloaded ${filename}`, 'success', { label: 'Open', command: { type: 'download.open', id } })
         } else this.toast(canResume ? `The download of ${filename} was cut off` : `Could not download ${filename}`, 'error')
       }),
-      services.permissions.onScreenShareRefused((tabId) => {
-        if (this.getTab(tabId)) this.toast('Harbor cannot share your screen yet', 'info')
-      }),
       () => this.signIns.cancelAll()
     )
     if (this.isPrivate) return

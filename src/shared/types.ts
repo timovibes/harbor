@@ -196,7 +196,7 @@ export interface PermissionRequest {
   tabId: Id
   /** e.g. "meet.example.com" */
   host: string
-  kind: 'camera' | 'microphone' | 'camera-microphone' | 'geolocation' | 'notifications' | 'clipboard-read' | 'open-external' | 'multiple-downloads'
+  kind: 'camera' | 'microphone' | 'camera-microphone' | 'geolocation' | 'notifications' | 'clipboard-read' | 'open-external' | 'multiple-downloads' | 'screen'
   /** For open-external: the full URL, e.g. mailto:... */
   detail: string | null
 }

@@ -4,6 +4,7 @@ import type { Id, PermissionRequest } from '@shared/types'
 import { type Session, shell, webContents, type WebContents } from 'electron'
 import { ALWAYS_ALLOWED, type Capability, capabilitiesFor, type Decision, kindOf } from './permission-kinds'
 import { RememberedPermissions } from './remembered-permissions'
+import { chooseScreen } from './screen-share'
 import { createSignal } from './signal'
 import type { PermissionService } from './types'
 import { externalUrl, isTrustworthy, webOrigin } from './web-origins'
@@ -36,6 +37,9 @@ interface Pending {
   settle: ((allow: boolean) => void)[]
 }
 
+/** A page that has one of these is in a call, so it must stay awake. */
+const DEVICES: ReadonlySet<Capability> = new Set(['camera', 'microphone', 'screen'])
+
 const answerKey = (origin: string, capability: string): string => `${origin} ${capability}`
 
 const withoutHash = (url: string): string => url.split('#', 1)[0]!
@@ -58,10 +62,9 @@ export function createPermissions(file: string): PermissionService {
   const answers = new Map<Id, TabAnswers>()
   const lastExternal = new Map<Id, number>()
   const pending = new Map<Id, Pending>()
-  /** Pages that were given the camera or microphone. */
+  /** Pages that were given the camera, the microphone or the screen. */
   const usingDevices = new WeakSet<WebContents>()
   const changed = createSignal()
-  const screenShareRefused = createSignal<[tabId: Id]>()
 
   /** Settles every pending request that `verdict` has an answer for. */
   function settleWhere(verdict: (entry: Pending) => boolean | null): void {
@@ -188,7 +191,12 @@ export function createPermissions(file: string): PermissionService {
 
   function denyDevices(session: Session): void {
     session.setDevicePermissionHandler(() => false)
-    session.setDisplayMediaRequestHandler((_request, callback) => callback(null))
+    // Chromium gets here only after the user has said yes to the site.
+    session.setDisplayMediaRequestHandler(async ({ frame }, callback) => {
+      const video = await chooseScreen()
+      // The page can be gone by now.
+      callback(video && frame && !frame.isDestroyed() ? { video } : null)
+    })
     session.setUSBProtectedClassesHandler(({ protectedClasses }) => protectedClasses)
     if (process.platform !== 'darwin') {
       session.setBluetoothPairingHandler((_details, callback) => callback({ confirmed: false }))
@@ -227,11 +235,6 @@ export function createPermissions(file: string): PermissionService {
         if (ALWAYS_ALLOWED.has(permission)) return callback(true)
         const tabId = attachment.tabIdFor(contents)
         if (!tabId) return callback(false)
-        if (permission === 'display-capture') {
-          callback(false)
-          screenShareRefused.emit(tabId)
-          return
-        }
         // The user knows the site in the address bar, so that is who asks, also on behalf of a frame from elsewhere.
         const site = details.isMainFrame ? details.requestingUrl : contents.mainFrame.url
         if (permission === 'openExternal') {
@@ -248,7 +251,7 @@ export function createPermissions(file: string): PermissionService {
         if (!needs || !requester || !origin || ![requester, origin].every(isTrustworthy)) return callback(false)
         if (isOpaqueFrame(contents, details.requestingUrl)) return callback(false)
         ask(tabId, contents, attachment, origin, needs, null, (allow) => {
-          if (allow && (needs.includes('camera') || needs.includes('microphone'))) usingDevices.add(contents)
+          if (allow && needs.some((need) => DEVICES.has(need))) usingDevices.add(contents)
           callback(allow)
         })
       })
@@ -282,6 +285,8 @@ export function createPermissions(file: string): PermissionService {
       const decision: Decision = allow ? 'allow' : 'deny'
       const undecided = needs.filter((capability) => decisionFor(attachment, tab, origin, capability) === null)
 
+      // A yes from a minute ago says nothing about what is on the screen now, so that is asked about every time.
+      if (request.kind === 'screen') return settleWhere((other) => (other === entry ? allow : null))
       if (remember) attachment.remembered.set(attachment.partition, origin, undecided, decision)
       else if (request.kind !== 'open-external') {
         for (const capability of undecided) tab.decisions.set(answerKey(origin, capability), decision)
@@ -315,8 +320,6 @@ export function createPermissions(file: string): PermissionService {
       const origin = webOrigin(contents.mainFrame.url)
       return attachment !== undefined && origin !== null && isPageAllowed(attachment, contents, origin, ['notifications'])
     },
-
-    onScreenShareRefused: screenShareRefused.on,
 
     saved: () =>
       saved

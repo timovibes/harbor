@@ -1,5 +1,5 @@
 import type { PermissionRequest, SavedPermission } from '@shared/types'
-import { AppWindow, Bell, Camera, Clipboard, Download, type LucideIcon, MapPin, Mic } from 'lucide-react'
+import { AppWindow, Bell, Camera, Clipboard, Download, type LucideIcon, MapPin, Mic, ScreenShare } from 'lucide-react'
 
 type Kind = PermissionRequest['kind']
 
@@ -11,7 +11,8 @@ export const PERMISSION_ICON: Record<Kind, LucideIcon> = {
   notifications: Bell,
   'clipboard-read': Clipboard,
   'open-external': AppWindow,
-  'multiple-downloads': Download
+  'multiple-downloads': Download,
+  screen: ScreenShare
 }
 
 /** Finishes the sentence "<host> wants to ...". */
@@ -33,6 +34,8 @@ export function permissionText({ kind, detail }: Pick<PermissionRequest, 'kind' 
       return externalText(detail)
     case 'multiple-downloads':
       return 'download several files'
+    case 'screen':
+      return 'see your screen'
   }
 }
 

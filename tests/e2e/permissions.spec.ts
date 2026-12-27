@@ -148,10 +148,28 @@ test('the prompt makes room for itself and takes an answer', async ({ win, serve
   await until('the page has the area back', async () => (await win.pageViews())[0]!.bounds.y === before!.bounds.y)
 })
 
-test('a page that wants to share the screen is refused, and the user is told', async ({ win, server }) => {
+test('a page can share the screen after a yes, and has to ask again the next time', async ({ harbor, win, server }) => {
   const { id } = await win.open(server.url('/plain'))
-  const share = "navigator.mediaDevices.getDisplayMedia({ video: true }).then(() => 'shared', (error) => error.name)"
-  expect(await win.run<string>(id, share)).toBe('NotAllowedError')
-  await until('the user is told', async () =>
-    (await win.events()).some((event) => event.type === 'toast' && event.message === 'Harbor cannot share your screen yet'))
+  // There is no screen here, so the desktop's own question is answered with a picture of the page.
+  await harbor.app.evaluate(({ desktopCapturer, webContents }, url) => {
+    desktopCapturer.getSources = async () => {
+      const page = webContents.getAllWebContents().find((contents) => contents.getURL() === url)!
+      return [page.mainFrame as unknown as Electron.DesktopCapturerSource]
+    }
+  }, server.url('/plain'))
+  const share = `navigator.mediaDevices.getDisplayMedia({ video: true }).then(
+    (stream) => stream.getVideoTracks()[0].readyState, (error) => error.name)`
+  for (const [allow, result] of [[false, 'NotAllowedError'], [true, 'live'], [false, 'NotAllowedError']] as const) {
+    const shared = win.run<string>(id, share)
+    await answer(win, (await request(win, 'screen')).id, allow, true)
+    expect(await shared).toBe(result)
+  }
+})
+
+test('nothing is shared when the user picks nothing', async ({ harbor, win, server }) => {
+  const { id } = await win.open(server.url('/plain'))
+  await harbor.app.evaluate(({ desktopCapturer }) => void (desktopCapturer.getSources = async () => []))
+  const shared = win.run<string>(id, "navigator.mediaDevices.getDisplayMedia({ video: true }).then(() => 'shared', () => 'refused')")
+  await answer(win, (await request(win, 'screen')).id, true)
+  expect(await shared).toBe('refused')
 })

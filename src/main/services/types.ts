@@ -74,11 +74,9 @@ export interface PermissionService {
   requestExternal(tabId: Id, pageUrl: string, targetUrl: string): void
   /** Asks once per page whether it may download several files. */
   requestDownloads(contents: WebContents): Promise<boolean>
-  /** Whether the page was given the camera or microphone since its last navigation. */
+  /** Whether the page was given the camera, the microphone or the screen since its last navigation. */
   usesDevices(contents: WebContents): boolean
   allowsNotifications(contents: WebContents): boolean
-  /** Fires when a page asked to share the screen, which Harbor cannot do yet. */
-  onScreenShareRefused(listener: (tabId: Id) => void): Off
   saved(): SavedPermission[]
   forget(profileId: Id, origin: string, capability: string): void
   /** Denies and drops everything a closed tab was waiting on. */

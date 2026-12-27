@@ -15,7 +15,9 @@ interface Frame {
 const electron = vi.hoisted(() => ({ open: [] as { mainFrame: { framesInSubtree: Frame[] } }[], openExternal: vi.fn(async () => {}) }))
 vi.mock('electron', () => ({
   shell: { openExternal: electron.openExternal },
-  webContents: { getAllWebContents: () => electron.open }
+  webContents: { getAllWebContents: () => electron.open },
+  desktopCapturer: {},
+  screen: {}
 }))
 
 type RequestHandler = Parameters<Session['setPermissionRequestHandler']>[0] & {}
@@ -100,7 +102,7 @@ describe('permissions', () => {
     for (const kind of ['fullscreen', 'pointerLock', 'clipboard-sanitized-write'] as const) {
       expect([page.request(kind)[0], page.check(kind)]).toEqual([true, true])
     }
-    for (const kind of ['midi', 'hid', 'usb', 'serial', 'display-capture', 'fileSystem', 'unknown'] as const) {
+    for (const kind of ['midi', 'hid', 'usb', 'serial', 'fileSystem', 'unknown'] as const) {
       expect([page.request(kind)[0], page.check(kind)]).toEqual([false, false])
     }
     expect(permissions.pending()).toEqual([])
@@ -239,14 +241,23 @@ describe('permissions', () => {
     expect(allows(new FakePage('t2', session, 'https://a.example/'))).toBe(false)
   })
 
-  it('says which tab wanted to share the screen, and refuses', () => {
-    const { permissions, session } = setup()
+  it('asks about the screen every time, whatever the answer was', () => {
+    const { permissions, session, answer } = setup()
     const page = new FakePage('t1', session, 'https://a.example/')
-    const refused = vi.fn()
-    permissions.onScreenShareRefused(refused)
-    expect(page.request('display-capture')[0]).toBe(false)
+    for (const allow of [true, false, true]) {
+      const settled = page.request('display-capture')
+      expect(permissions.pending()).toMatchObject([{ kind: 'screen', host: 'a.example' }])
+      answer(allow, true)
+      expect(settled[0]).toBe(allow)
+    }
+    expect(permissions.saved()).toEqual([])
+    expect(permissions.usesDevices(page as unknown as WebContents)).toBe(true)
+  })
+
+  it('never offers the screen outside a tab, or to an unencrypted page', () => {
+    const { permissions, session } = setup()
     expect(new FakePage('', session, 'https://a.example/').request('display-capture')[0]).toBe(false)
-    expect(refused.mock.calls).toEqual([['t1']])
+    expect(new FakePage('t1', session, 'http://a.example/').request('display-capture')[0]).toBe(false)
     expect(permissions.pending()).toEqual([])
   })
 

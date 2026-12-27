@@ -8,6 +8,7 @@ export type Capability =
   | 'notifications'
   | 'clipboard-read'
   | 'multiple-downloads'
+  | 'screen'
   | `open-external:${string}`
 
 export type Decision = 'allow' | 'deny'
@@ -28,6 +29,8 @@ export function capabilitiesFor(permission: string, media: readonly string[] = [
     case 'geolocation-approximate':
       // Chromium finds the location through Google, which answers only with a key. Without one, a yes changes nothing.
       return process.env['GOOGLE_API_KEY'] ? ['geolocation'] : null
+    case 'display-capture':
+      return ['screen']
     case 'notifications':
     case 'clipboard-read':
       return [permission]
