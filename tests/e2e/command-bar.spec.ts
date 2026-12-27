@@ -105,11 +105,12 @@ test('the page stays visible behind the command bar', async ({ win, server }) =>
   await win.click(tab.id, '#field')
   await openBar(win, 'Control+T')
   const [page] = await win.pageViews()
-  const alpha = await win.app.evaluate(async ({ BaseWindow, WebContentsView }, { id, x, y }) => {
+  const alpha = (): Promise<number> => win.app.evaluate(async ({ BaseWindow, WebContentsView }, { id, x, y }) => {
     const ui = BaseWindow.fromId(id)!.contentView.children.at(-1)
     if (!(ui instanceof WebContentsView)) throw new Error('The top view is not a web view')
     const image = await ui.webContents.capturePage({ x, y, width: 1, height: 1 }, { stayHidden: true })
     return image.toBitmap()[3]!
   }, { id: win.id, x: page!.bounds.x + 20, y: page!.bounds.y + page!.bounds.height - 20 })
-  expect(alpha).toBeLessThan(255)
+  // The first picture can be from before the bar was drawn.
+  await expect.poll(alpha).toBeLessThan(255)
 })
