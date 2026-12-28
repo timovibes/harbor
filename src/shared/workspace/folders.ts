@@ -1,5 +1,5 @@
 import type { Folder, Id, PinnedNode, WorkspaceState } from '../types'
-import { findSpace, insertAt, omit, own, patched, patchSpace, sameItems, type Ctx } from './core'
+import { CLOSED, findSpace, insertAt, omit, own, patched, patchSpace, sameItems, type Ctx } from './core'
 import { moveTab } from './tabs'
 
 export interface NewFolder {
@@ -64,4 +64,61 @@ function patchFolder(s: WorkspaceState, folderId: Id, patch: Partial<Folder>): W
   if (!folder) return s
   const next = patched(folder, patch)
   return next === folder ? s : { ...s, folders: { ...s.folders, [folderId]: next } }
+}
+
+export interface ImportedFolder {
+  name: string
+  bookmarks: { url: string; title: string }[]
+}
+
+/**
+ * Adds bookmarks from another browser as pinned tabs that are not open, in closed folders. An address the space has
+ * pinned already is left out, so that importing twice adds nothing, and a folder is used again when its name matches.
+ */
+export function importBookmarks(
+  s: WorkspaceState,
+  spaceId: Id,
+  folders: ImportedFolder[],
+  ctx: Ctx
+): { state: WorkspaceState; added: number } {
+  const space = findSpace(s, spaceId)
+  if (!space) return { state: s, added: 0 }
+  const present = Object.values(s.folders).filter((folder) => folder.spaceId === spaceId)
+  const byName = new Map(present.map((folder) => [folder.name, folder]))
+  const seen = new Set(Object.values(s.tabs).filter((tab) => tab.spaceId === spaceId).map((tab) => tab.homeUrl))
+  const tabs = { ...s.tabs }
+  const nextFolders = { ...s.folders }
+  const pinned = [...space.pinned]
+  let added = 0
+
+  for (const { name, bookmarks } of folders) {
+    const ids: Id[] = []
+    for (const { url, title } of bookmarks) {
+      if (seen.has(url)) continue
+      seen.add(url)
+      const id = ctx.newId()
+      ids.push(id)
+      tabs[id] = {
+        id,
+        spaceId,
+        profileId: space.profileId,
+        section: 'pinned',
+        url,
+        title,
+        customTitle: null,
+        favicon: null,
+        homeUrl: url,
+        createdAt: ctx.now,
+        lastActiveAt: CLOSED
+      }
+    }
+    if (ids.length === 0) continue
+    added += ids.length
+    const known = byName.get(name)
+    const folder: Folder = known ?? { id: ctx.newId(), spaceId, name, open: false, children: [] }
+    if (!known) pinned.push({ type: 'folder', id: folder.id })
+    nextFolders[folder.id] = { ...folder, children: [...folder.children, ...ids] }
+  }
+  if (added === 0) return { state: s, added }
+  return { state: { ...patchSpace(s, spaceId, { pinned }), tabs, folders: nextFolders }, added }
 }

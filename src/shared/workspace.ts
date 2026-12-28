@@ -5,7 +5,10 @@ export {
   activateTab, addTab, autoArchive, clearToday, closeTab, moveTab, removeTab, restoreArchived, setSection, updateTab,
   type NewTab, type TabPatch
 } from './workspace/tabs'
-export { createFolder, deleteFolder, moveFolder, renameFolder, toggleFolder, type NewFolder } from './workspace/folders'
+export {
+  createFolder, deleteFolder, importBookmarks, moveFolder, renameFolder, toggleFolder,
+  type ImportedFolder, type NewFolder
+} from './workspace/folders'
 export {
   activateSpace, createSpace, createWorkspace, deleteSpace, moveSpace, updateSpace,
   type NewSpace, type SpacePatch

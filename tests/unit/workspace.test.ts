@@ -3,7 +3,7 @@ import type { DropTarget } from '@shared/ipc'
 import { ARCHIVE_LIMIT, FAVORITES_LIMIT, type Id, type SpaceTheme, type WorkspaceState } from '@shared/types'
 import {
   activateSpace, activateTab, addTab, addToSplit, autoArchive, checkInvariants, clearToday, closeTab, createFolder,
-  createSpace, createWorkspace, deleteFolder, deleteSpace, dissolveSplit, moveFolder, moveSpace, moveTab, nextActive,
+  createSpace, createWorkspace, deleteFolder, deleteSpace, dissolveSplit, importBookmarks, moveFolder, moveSpace, moveTab, nextActive,
   orderedTabs, removeFromSplit, removeTab, renameFolder, resizeSplit, restoreArchived, sanitizeWorkspace, setSection,
   setSplitDirection, splitOf, toggleFolder, updateSpace, updateTab, visibleTabs, type Ctx, type NewTab
 } from '@shared/workspace'
@@ -1008,5 +1008,35 @@ describe('tabs in a row along the top', () => {
     const first = addTab(createWorkspace(ctx), { url: 'https://a.example/' }, ctx)
     const second = addTab(first.state, { url: 'https://b.example/' }, ctx)
     expect(second.state.spaces[0]!.today).toEqual([first.tabId, second.tabId])
+  })
+})
+
+describe('importBookmarks', () => {
+  const page = (name: string) => ({ url: `https://${name}.example/`, title: name })
+
+  it('adds closed folders of pinned tabs that do not open by themselves', () => {
+    const bench = new Bench()
+    const open = bench.open('open')
+    const { state, added } = importBookmarks(bench.s, bench.home, [{ name: 'Work', bookmarks: [page('a'), page('b')] }], bench.ctx)
+    bench.s = state
+    expect(added).toBe(2)
+    const [folder] = Object.values(bench.s.folders)
+    expect(folder).toMatchObject({ name: 'Work', open: false })
+    expect(folder!.children.map((id) => bench.tab(id).homeUrl)).toEqual(['https://a.example/', 'https://b.example/'])
+    bench.s = closeTab(bench.s, open, 'closed', bench.ctx)
+    expect(bench.get().activeTabId).toBeNull()
+    expect(sanitizeWorkspace(JSON.parse(JSON.stringify(bench.s)), bench.ctx)).toEqual(bench.s)
+  })
+
+  it('adds only what is new the second time, to the same folder', () => {
+    const bench = new Bench()
+    const add = (...names: string[]): number => {
+      const { state, added } = importBookmarks(bench.s, bench.home, [{ name: 'Work', bookmarks: names.map(page) }], bench.ctx)
+      bench.s = state
+      return added
+    }
+    expect([add('a', 'a'), add('a'), add('a', 'b')]).toEqual([1, 0, 1])
+    expect(Object.values(bench.s.folders)).toHaveLength(1)
+    expect(importBookmarks(bench.s, 'nowhere', [{ name: 'X', bookmarks: [page('z')] }], bench.ctx).state).toBe(bench.s)
   })
 })

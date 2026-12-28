@@ -221,6 +221,12 @@ export interface SignInRequest {
   secure: boolean
 }
 
+/** A profile of another browser on this computer that has bookmarks. */
+export interface BookmarkSource {
+  id: string
+  label: string
+}
+
 /** Whether there is a newer engine, which is how security fixes arrive. */
 export type UpdateStatus =
   | { state: 'current' }
