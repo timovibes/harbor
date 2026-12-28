@@ -234,6 +234,14 @@ export type UpdateStatus =
   /** Nobody could say, for example without a connection. */
   | { state: 'unknown' }
 
+/** A login Harbor keeps. The password itself never reaches the interface. */
+export interface SavedLogin {
+  id: Id
+  profileId: Id
+  origin: string
+  username: string
+}
+
 export interface FindResult {
   tabId: Id
   query: string

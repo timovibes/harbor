@@ -1,6 +1,6 @@
 import type { Session, WebContents } from 'electron'
 import type {
-  DownloadItem, HistoryEntry, Id, PermissionRequest, SavedPermission, SearchEngineId, Settings, TopSite,
+  DownloadItem, HistoryEntry, Id, PermissionRequest, SavedLogin, SavedPermission, SearchEngineId, Settings, TopSite,
   WorkspaceState
 } from '@shared/types'
 
@@ -81,6 +81,23 @@ export interface PermissionService {
   forget(profileId: Id, origin: string, capability: string): void
   /** Denies and drops everything a closed tab was waiting on. */
   dropTab(tabId: Id): void
+}
+
+/** Logins, by profile and by the exact origin they were used on. */
+export interface PasswordService {
+  onChange(listener: () => void): Off
+  list(): SavedLogin[]
+  loginsFor(profileId: Id, origin: string): SavedLogin[]
+  /** null when it cannot be decrypted, or was tampered with. */
+  reveal(id: Id): Promise<string | null>
+  /** False, and nothing is written, when the computer has no keyring to encrypt with. */
+  save(profileId: Id, origin: string, username: string, password: string): Promise<boolean>
+  delete(id: Id): void
+  /** The user does not want to be asked on this site. */
+  refuse(profileId: Id, origin: string): void
+  isRefused(profileId: Id, origin: string): boolean
+  refusals(): number
+  clearRefusals(): void
 }
 
 export interface SuggestService {
