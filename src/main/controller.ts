@@ -12,6 +12,7 @@ import { FullscreenNotice } from './controller/fullscreen-notice'
 import { keepHouse } from './controller/housekeeping'
 import type { Page, PageSource } from './controller/page'
 import { handleKey, pageHost } from './controller/page-events'
+import { Passwords } from './controller/passwords'
 import { Popups } from './controller/popups'
 import { answerQuery } from './controller/queries'
 import { SignIns } from './controller/sign-ins'
@@ -53,6 +54,7 @@ export class BrowserController {
   readonly find = new FindInPage((result) => this.emit({ type: 'find.result', result }))
   readonly popups: Popups
   readonly signIns = new SignIns({ isInUse: (tabId) => tabId === this.focusedTabId, changed: () => this.sync() })
+  readonly passwords = new Passwords(this)
   readonly downloads: DownloadService
   state: WorkspaceState
   /** A tab outside every list, until it is promoted. */
@@ -382,7 +384,7 @@ export class BrowserController {
 
   private setFullscreenTab(tabId: Id | null): void {
     this.fullscreenTabId = tabId
-    this.publisher.mark('permissions')
+    this.publisher.mark('permissions', 'passwordOffer')
   }
 
   private leavePageFullscreen(): void {
@@ -553,6 +555,7 @@ export class BrowserController {
       downloads: this.downloads.list(),
       permissions: this.permissionRequests(),
       signIn: this.signIn,
+      passwordOffer: this.fullscreenTabId ? null : this.passwords.offer,
       peekTabId: peek?.id ?? null,
       window: { maximized: window.isMaximized(), fullscreen: window.isFullScreen(), focused: window.isFocused() }
     }
@@ -570,6 +573,9 @@ export class BrowserController {
     this.cleanups.push(
       settings.onChange(applySettings),
       services.permissions.onChange(() => this.publisher.mark('permissions')),
+      services.passwords.onChange(() => {
+        for (const page of this.views.all()) page.setLogins(this.passwords.countFor(page))
+      }),
       services.shields.onBlocked((id) => this.views.all().find(({ contents }) => contents.id === id)?.countBlocked()),
       this.downloads.onChange(() => this.publisher.mark('downloads')),
       this.downloads.onFinished(({ id, filename, state, canResume }) => {

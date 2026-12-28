@@ -12,7 +12,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 /** Turns anything into complete, valid settings: bad values fall back to defaults and unknown keys are dropped. */
 export function sanitizeSettings(raw: unknown): Settings {
   const input = isRecord(raw) ? raw : {}
-  const flag = (key: 'searchSuggestions' | 'blockTrackers' | 'sidebarHidden' | 'askWhereToSave'): boolean => {
+  const flag = (key: 'searchSuggestions' | 'blockTrackers' | 'sidebarHidden' | 'askWhereToSave' | 'savePasswords'): boolean => {
     const value = input[key]
     return typeof value === 'boolean' ? value : DEFAULT_SETTINGS[key]
   }
@@ -38,6 +38,7 @@ export function sanitizeSettings(raw: unknown): Settings {
         ? Math.round(Math.min(SIDEBAR_MAX, Math.max(SIDEBAR_MIN, width)))
         : DEFAULT_SETTINGS.sidebarWidth,
     sidebarHidden: flag('sidebarHidden'),
-    askWhereToSave: flag('askWhereToSave')
+    askWhereToSave: flag('askWhereToSave'),
+    savePasswords: flag('savePasswords')
   }
 }

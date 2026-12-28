@@ -10,7 +10,7 @@ import {
 } from '@shared/workspace'
 import { app, clipboard } from 'electron'
 import type { BrowserController } from '../controller'
-import { popUpFolderMenu, popUpSpaceMenu, popUpTabMenu } from '../menus'
+import { popUpFolderMenu, popUpLoginMenu, popUpSpaceMenu, popUpTabMenu } from '../menus'
 import { readBookmarks } from '../services/bookmarks'
 import type { Page } from './page'
 
@@ -183,6 +183,13 @@ const HANDLERS: Handlers = {
     c.endTyping()
     if (requestId === c.signIn?.id) c.signIns.cancel(requestId)
   },
+  'password.answer': (c, { offerId, answer }) => void c.passwords.answer(offerId, answer),
+  'password.fill': (c, { tabId }) => popUpLoginMenu(c, tabId),
+  'password.copy': (c, { loginId }) => void copyPassword(c, loginId),
+  'password.delete': (c, { loginId }) => {
+    if (!c.isPrivate) c.app.services.passwords.delete(loginId)
+  },
+  'password.askAgain': (c) => c.app.services.passwords.clearRefusals(),
   'download.pause': (c, { id }) => c.downloads.pause(id),
   'download.resume': (c, { id }) => c.downloads.resume(id),
   'download.cancel': (c, { id }) => c.downloads.cancel(id),
@@ -239,6 +246,27 @@ export function copyLink(c: BrowserController, url: string): void {
     () => c.toast('Link copied', 'success'),
     () => c.toast('Could not copy the link', 'error')
   )
+}
+
+/** How long a copied password stays on the clipboard. */
+const CLIPBOARD_TIME = 60_000
+
+async function copyPassword(c: BrowserController, loginId: Id): Promise<void> {
+  const password = c.isPrivate ? null : await c.app.services.passwords.reveal(loginId)
+  if (password === null) return c.toast('Harbor could not open that password', 'error')
+  try {
+    await clipboard.writeText(password)
+  } catch {
+    return c.toast('Could not copy the password', 'error')
+  }
+  c.toast('Password copied. It leaves the clipboard in a minute.', 'success')
+  setTimeout(async () => {
+    try {
+      if ((await clipboard.readText()) === password) await clipboard.writeText('')
+    } catch (error) {
+      console.warn('Could not clear the clipboard:', error)
+    }
+  }, CLIPBOARD_TIME)
 }
 
 /** The next item, wrapping around. The first or last one when nothing is current. */

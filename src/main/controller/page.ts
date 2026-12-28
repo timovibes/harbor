@@ -35,6 +35,8 @@ export interface PageHost {
   faviconsFound(page: Page, urls: string[]): void
   focused(page: Page): void
   key(page: Page, event: Event, input: Input): void
+  /** The user clicked in the page or pressed Enter, and the page is about to hear of it. */
+  used(page: Page): void
   contextMenu(page: Page, params: ContextMenuParams): void
   found(page: Page, result: Result): void
   fullscreen(page: Page, on: boolean): void
@@ -69,7 +71,8 @@ export class Page {
     zoom: 1,
     blocked: 0,
     error: null,
-    start: false
+    start: false,
+    logins: 0
   }
   /** False until something has been shown, as in a tab that was only opened to start a download. */
   hasContent = false
@@ -183,6 +186,10 @@ export class Page {
     this.hasDownloaded = false
   }
 
+  setLogins(logins: number): void {
+    if (logins !== this.runtime.logins) this.update({ logins })
+  }
+
   countBlocked(): void {
     this.runtime.blocked++
     this.host.changed(this)
@@ -241,7 +248,13 @@ export class Page {
     contents.on('leave-html-full-screen', () => host.fullscreen(this, false))
 
     contents.on('focus', () => host.focused(this))
-    contents.on('before-input-event', (event, input) => host.key(this, event, input))
+    contents.on('before-input-event', (event, input) => {
+      if (input.type === 'keyDown' && input.key === 'Enter') host.used(this)
+      host.key(this, event, input)
+    })
+    contents.on('before-mouse-event', (_event, { type }) => {
+      if (type === 'mouseUp') host.used(this)
+    })
     contents.on('context-menu', (_event, params) => host.contextMenu(this, params))
     contents.on('found-in-page', (_event, result) => host.found(this, result))
     contents.on('update-target-url', (_event, url) => (this.targetUrl = url))

@@ -44,9 +44,14 @@ export function pageHost(c: BrowserController): PageHost {
         ...(kind === 'in-page' && { title: tab.title })
       })
       recordVisit(c, page, url, before, kind, status)
+      page.setLogins(c.passwords.countFor(page))
+      if (kind === 'in-page') void c.passwords.look(page)
     },
 
-    stopped: (page) => c.readUrl(page),
+    stopped(page) {
+      c.readUrl(page)
+      void c.passwords.look(page)
+    },
 
     titled(page, title) {
       const text = plainText(title, MAX_TITLE)
@@ -80,6 +85,7 @@ export function pageHost(c: BrowserController): PageHost {
       handleKey(c, event, input)
     },
 
+    used: (page) => void c.passwords.used(page),
     contextMenu: (page, params) => popUpPageMenu(c, page.contents, c.window, params),
     found: (page, result) => c.find.found(page, result),
     fullscreen: (page, on) => c.setPageFullscreen(page, on),
@@ -101,6 +107,7 @@ export function pageHost(c: BrowserController): PageHost {
       const how = c.views.drop(page)
       if (!how) return
       c.app.services.permissions.dropTab(page.tabId)
+      if (how !== 'slept') c.passwords.dropTab(page.tabId)
       c.publisher.mark('runtime')
       if (how === 'slept') c.sync()
       else if (page.closing) page.closing()

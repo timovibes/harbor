@@ -14,6 +14,7 @@ import { hardenApp, registerSchemes, serveUi, UI_URL } from './security'
 import { createDownloads } from './services/downloads'
 import { createFavicons } from './services/favicons'
 import { createHistory } from './services/history'
+import { createPasswords } from './services/passwords'
 import { createPermissions } from './services/permissions'
 import { createShields } from './services/shields'
 import { createStorage } from './services/storage'
@@ -49,6 +50,7 @@ class Harbor implements AppContext {
       shields: createShields(join(data, 'shields')),
       downloads: createDownloads(),
       permissions: createPermissions(join(data, 'permissions.json')),
+      passwords: createPasswords(join(data, 'passwords.json')),
       suggest: createSuggest(),
       favicons: createFavicons()
     }

@@ -1,6 +1,6 @@
 import { displayUrl, hostOf, splitHost } from '@shared/address'
 import type { TabRuntime } from '@shared/types'
-import { Check, Globe, House, Link, Lock, Search, ShieldCheck, TriangleAlert } from 'lucide-react'
+import { Check, Globe, House, KeyRound, Link, Lock, Search, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { activeTab, handleUiAction, send, useUi } from '../../store'
 import { IconButton } from '../../ui'
@@ -19,10 +19,11 @@ export function UrlPill() {
       security: runtime?.security ?? null,
       blocked: runtime?.blocked ?? 0,
       loading: runtime?.loading ?? false,
-      zoom: runtime?.zoom ?? 1
+      zoom: runtime?.zoom ?? 1,
+      logins: runtime?.logins ?? 0
     }
   })
-  const { tabId, url, host, blocked, loading, zoom } = page
+  const { tabId, url, host, blocked, loading, zoom, logins } = page
   if (!tabId || !host) {
     return (
       <div className="url-pill">
@@ -57,6 +58,9 @@ export function UrlPill() {
           <ShieldCheck size={13} />
           {blocked > 999 ? '999+' : blocked}
         </span>
+      )}
+      {logins > 0 && (
+        <IconButton icon={KeyRound} size={14} label="Fill in your password" onClick={() => send({ type: 'password.fill', tabId })} />
       )}
       {zoom !== 1 && (
         <button

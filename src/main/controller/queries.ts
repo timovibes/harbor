@@ -27,6 +27,10 @@ export function answerQuery(c: BrowserController, query: Query): Answer | Promis
       return c.isPrivate ? [] : services.permissions.saved()
     case 'app.info':
       return { version: app.getVersion(), electron: process.versions.electron, chrome: process.versions.chrome }
+    case 'passwords.saved':
+      return c.isPrivate
+        ? { logins: [], never: 0 }
+        : { logins: services.passwords.list(), never: services.passwords.refusals() }
     case 'bookmarks.sources':
       return c.isPrivate ? [] : bookmarkSources(app.getPath('home'))
     case 'update.check':

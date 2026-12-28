@@ -1,4 +1,4 @@
-import type { BookmarkSource, FindResult, HistoryEntry, Id, PinnedNode, Rect, SavedPermission, Settings, Snapshot, SpaceTheme, TabSection, TopSite, UpdateStatus } from './types'
+import type { BookmarkSource, FindResult, HistoryEntry, Id, PinnedNode, Rect, SavedLogin, SavedPermission, Settings, Snapshot, SpaceTheme, TabSection, TopSite, UpdateStatus } from './types'
 
 /**
  * Three channels, all typed here:
@@ -106,6 +106,13 @@ export type Command =
   | { type: 'permission.forget'; profileId: Id; origin: string; capability: string }
   | { type: 'signIn.answer'; requestId: Id; username: string; password: string }
   | { type: 'signIn.cancel'; requestId: Id }
+  | { type: 'password.answer'; offerId: Id; answer: 'save' | 'never' | 'later' }
+  /** Fills in the saved login for the page, or asks which one when there are several. */
+  | { type: 'password.fill'; tabId: Id }
+  | { type: 'password.copy'; loginId: Id }
+  | { type: 'password.delete'; loginId: Id }
+  /** Offers to save passwords again on sites where the user said never. */
+  | { type: 'password.askAgain' }
   | { type: 'download.pause'; id: Id }
   | { type: 'download.resume'; id: Id }
   | { type: 'download.cancel'; id: Id }
@@ -133,6 +140,8 @@ export interface QueryMap {
   /** Sorted by origin. [] in a private window. */
   'permissions.saved': { args: Record<string, never>; result: SavedPermission[] }
   'app.info': { args: Record<string, never>; result: { version: string; electron: string; chrome: string } }
+  /** `never` counts the sites where Harbor does not offer to save. Empty in a private window. */
+  'passwords.saved': { args: Record<string, never>; result: { logins: SavedLogin[]; never: number } }
   'bookmarks.sources': { args: Record<string, never>; result: BookmarkSource[] }
   'update.check': { args: Record<string, never>; result: UpdateStatus }
 }

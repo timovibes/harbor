@@ -99,7 +99,8 @@ const settings = object<Partial<Settings>>({
   sleepAfterMinutes: optional(oneOf(0, 15, 60, 240)),
   sidebarWidth: optional(number(0, 10_000)),
   sidebarHidden: optional(flag),
-  askWhereToSave: optional(flag)
+  askWhereToSave: optional(flag),
+  savePasswords: optional(flag)
 })
 
 const DROP_TARGETS: { [S in DropTarget['section']]: Check<Extract<DropTarget, { section: S }>> } = {
@@ -185,6 +186,11 @@ const COMMANDS: { [T in CommandType]: Shape<Omit<CommandOf<T>, 'type'>> } = {
   'permission.forget': { profileId: id, origin: url, capability: name },
   'signIn.answer': { requestId: id, username: credential, password: credential },
   'signIn.cancel': { requestId: id },
+  'password.answer': { offerId: id, answer: oneOf('save', 'never', 'later') },
+  'password.fill': { tabId: id },
+  'password.copy': { loginId: id },
+  'password.delete': { loginId: id },
+  'password.askAgain': {},
   'download.pause': { id },
   'download.resume': { id },
   'download.cancel': { id },
@@ -204,6 +210,7 @@ const QUERIES: { [N in QueryName]: Shape<QueryMap[N]['args']> } = {
   'suggest.search': { query: text(1000) },
   'permissions.saved': {},
   'app.info': {},
+  'passwords.saved': {},
   'bookmarks.sources': {},
   'update.check': {}
 }

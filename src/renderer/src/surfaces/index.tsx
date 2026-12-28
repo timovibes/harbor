@@ -5,6 +5,7 @@ import { Panels } from './panels/Panels'
 import { Toasts } from './Toasts'
 
 export { ContentPages } from './content/ContentPages'
+export { PasswordBar } from './PasswordBar'
 export { PermissionBar } from './PermissionBar'
 
 /** Everything that opens over the whole window. */

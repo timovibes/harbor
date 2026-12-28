@@ -140,6 +140,26 @@ function historyItems(contents: WebContents): Item[] {
   ]
 }
 
+// Passwords
+
+/** Fills in the only login for the page at once, and asks which one when there are more. */
+export function popUpLoginMenu(c: BrowserController, tabId: Id): void {
+  const tab = c.getTab(tabId)
+  const page = c.views.get(tabId)
+  if (!tab || !page) return
+  const origin = c.passwords.originOf(page)
+  const logins = origin ? c.app.services.passwords.loginsFor(tab.profileId, origin) : []
+  const [only, ...more] = logins
+  if (!only) return
+  if (more.length === 0) return void c.passwords.fill(page, only.id)
+  popUp(c.window, [
+    logins.map(({ id, username }) => ({
+      label: labelText(username || 'No user name'),
+      click: () => void c.passwords.fill(page, id)
+    }))
+  ])
+}
+
 // Sidebar
 
 /** A menu item that sends a command, exactly as the interface would. */

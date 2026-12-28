@@ -118,6 +118,8 @@ export interface TabRuntime {
   error: { code: number; description: string; url: string } | null
   /** An empty tab, where Harbor draws its start page. */
   start: boolean
+  /** How many saved logins there are for the page. */
+  logins: number
 }
 
 export type SearchEngineId = 'duckduckgo' | 'google' | 'bing' | 'brave' | 'startpage'
@@ -140,6 +142,8 @@ export interface Settings {
   /** Also hides the bar along the top, when the tabs are there. */
   sidebarHidden: boolean
   askWhereToSave: boolean
+  /** Offers to keep the passwords people type. */
+  savePasswords: boolean
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -153,7 +157,8 @@ export const DEFAULT_SETTINGS: Settings = {
   sleepAfterMinutes: 60,
   sidebarWidth: 272,
   sidebarHidden: false,
-  askWhereToSave: false
+  askWhereToSave: false,
+  savePasswords: true
 }
 
 export const SIDEBAR_MIN = 228
@@ -242,6 +247,16 @@ export interface SavedLogin {
   username: string
 }
 
+/** Asks whether to keep the password that was just used. */
+export interface PasswordOffer {
+  id: Id
+  tabId: Id
+  host: string
+  username: string
+  /** There is another password for this user name already. */
+  isUpdate: boolean
+}
+
 export interface FindResult {
   tabId: Id
   query: string
@@ -266,6 +281,7 @@ export interface Snapshot {
   permissions: PermissionRequest[]
   /** The oldest unanswered one from the active tab, or from the peek over it. */
   signIn: SignInRequest | null
+  passwordOffer: PasswordOffer | null
   /** Tab shown in the floating peek card, not part of any list until promoted. */
   peekTabId: Id | null
   window: { maximized: boolean; fullscreen: boolean; focused: boolean }

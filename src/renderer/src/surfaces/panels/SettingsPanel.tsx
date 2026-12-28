@@ -9,6 +9,7 @@ import { ClearData } from './ClearData'
 import { ImportBookmarks } from './ImportBookmarks'
 import { PanelSheet } from './PanelSheet'
 import { ProfilesOverview } from './ProfilesOverview'
+import { SavedPasswords } from './SavedPasswords'
 import { SitePermissions } from './SitePermissions'
 import './settings.css'
 
@@ -124,6 +125,17 @@ export function SettingsPanel() {
             />
           </Setting>
           <ClearData />
+        </Group>
+
+        <Group title="Passwords">
+          <Setting title="Offer to save passwords" note="Never in private windows. Encrypted with the keyring of this computer.">
+            <Switch
+              label="Offer to save passwords"
+              checked={settings.savePasswords}
+              onChange={(savePasswords) => update({ savePasswords })}
+            />
+          </Setting>
+          {!isPrivate && <SavedPasswords />}
         </Group>
 
         {!isPrivate && (

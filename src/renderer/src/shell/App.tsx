@@ -1,7 +1,7 @@
 import { MotionConfig } from 'motion/react'
 import type { CSSProperties } from 'react'
 import { useSnapshot, useUi } from '../store'
-import { ContentPages, FindBar, PermissionBar, Surfaces } from '../surfaces'
+import { ContentPages, FindBar, PasswordBar, PermissionBar, Surfaces } from '../surfaces'
 import { SignInDialog } from '../surfaces/dialogs/SignInDialog'
 import './App.css'
 import { Backdrop } from './Backdrop'
@@ -49,7 +49,7 @@ function Window() {
       >
         <Backdrop />
         {tabs === 'top' ? <TopBar /> : <Sidebar />}
-        <ContentFrame bars={[<PermissionBar key="permission" />, <FindBar key="find" />]}>
+        <ContentFrame bars={[<PermissionBar key="permission" />, <PasswordBar key="password" />, <FindBar key="find" />]}>
           <ContentPages />
         </ContentFrame>
         {(tabs === 'side' || hidden) && <TitleBar />}
