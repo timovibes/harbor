@@ -139,7 +139,7 @@ Ctrl+Shift+I, F12 developer tools · F11 fullscreen · Ctrl+Q quit
 | `services/*.ts` | One factory per interface in `services/types.ts` |
 
 Factories: `createStorage(dir)`, `createHistory(file)`, `createShields(cacheDir)`, `createDownloads()`,
-`createPermissions(file)`, `createSuggest()`, `createFavicons()`.
+`createPermissions(file)`, `createPasswords(file)`, `createSuggest()`, `createFavicons()`.
 
 Tabs load lazily: restoring a workspace creates views only for the visible tabs. A background tab untouched for
 `sleepAfterMinutes` is unloaded unless it is loading, playing or audible, in a split on screen, has a popup, was given the
@@ -179,7 +179,20 @@ Session partitions: `persist:profile-<id>` for regular profiles, `private-<windo
   Silence covers the page until the user goes elsewhere, and that site for as long as the tab has its page.
 - Permissions are denied unless the user allows them. "Remember" is stored per profile and origin, never in private windows.
   A request from an embedded frame is made and remembered in the name of the site in the address bar.
-- Location is refused without a question unless `GOOGLE_API_KEY` is set, and screen sharing always is.
+- Location is refused without a question unless `GOOGLE_API_KEY` is set.
+- Sharing the screen is asked about every time and never remembered. `services/screen-share.ts` then gets the source: on
+  Wayland from the desktop's own picker, elsewhere the main screen.
+- Saved passwords (`services/passwords.ts`) are encrypted with `safeStorage`. What Chromium marks `v10` was encrypted
+  with a key that is the same everywhere, so it counts as a failure and nothing is saved. The encrypted part repeats the
+  origin and user name, so an entry that was edited to belong to another site does not open.
+- Passwords never enter a snapshot, a query result or a log. The interface gets the site and user name; main fills in or
+  copies the password itself.
+- `controller/login-form.ts` reads and fills forms from an isolated world, in the main frame only, of pages that are
+  encrypted or on this computer. It reads when the user clicks or presses Enter, and the offer waits until the form is
+  gone, so that a password the site refused is not offered. It fills only after a click on the key, on the exact origin
+  the login was saved for, which the script in the page checks once more.
+- `scripts/update.sh` runs after Harbor has quit, because it replaces the program Harbor runs in. It keeps the old engine,
+  build and package files in `node_modules/.harbor-update` until the new ones have passed the shell and tab tests.
 - A link to another app from an embedded frame is asked about in the frame's own name, and uses up the user's click.
 - A tab opened by a frame from another site goes to the background. A popup from one becomes a background tab too, unless
   that very frame got the last click or key press (`controller/gesture.ts`). With `noopener` Chromium does not say which frame it was:

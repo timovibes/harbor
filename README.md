@@ -15,8 +15,10 @@ It is a personal project at version 0.1. It works, but it has had far less testi
 - **Split view.** Two or three pages next to each other, side by side or stacked, with gaps you can drag.
 - **Peek.** Shift+click a link to look at it in a floating card, then close it, keep it as a tab or put it beside the current page.
 - **Tracker and ad blocking.** On from the first launch, with a count for each page. Google's sign-in page is left alone.
+- **Passwords.** Harbor offers to save them, and fills one in when you click the key in the address bar.
+- **Bookmarks from other browsers.** Settings brings them in from Chrome, Brave, Chromium, Edge or Vivaldi, as pinned tabs in folders.
 - **Private windows.** Kept in memory only.
-- **The usual things.** History, downloads, find in page, zoom, permission prompts, mute, and sleep for tabs you have not used in a while.
+- **The usual things.** History, downloads, find in page, zoom, screen sharing, permission prompts, mute, and sleep for tabs you have not used in a while.
 
 ## Setup
 
@@ -111,21 +113,23 @@ They work wherever the keyboard focus is, including inside a page.
 ## Privacy
 
 - Harbor has no accounts, no sync and no telemetry.
-- Everything it saves stays in `~/.config/Harbor` on your computer: open tabs, history and the icons of the sites in it, settings, permissions, cookies and the cache. None of it is encrypted by Harbor, so anyone who can read your files can read it.
-- It makes a few requests of its own. It downloads filter lists for the blocker when it starts and about once a week after that, and it fetches the icons of pages you visit from those sites. The first time it runs, Chromium also downloads a spelling dictionary for your language from Google, and it can do so again for a new profile or private window.
+- Everything it saves stays in `~/.config/Harbor` on your computer: open tabs, history and the icons of the sites in it, settings, permissions, cookies and the cache. Only saved passwords are encrypted, so anyone who can read your files can read the rest.
+- It makes a few requests of its own. It asks npm once a day which version of Electron is the newest. It downloads filter lists for the blocker when it starts and about once a week after that, and it fetches the icons of pages you visit from those sites. The first time it runs, Chromium also downloads a spelling dictionary for your language from Google, and it can do so again for a new profile or private window.
+- Saved passwords are encrypted with a key from the keyring of your desktop, such as GNOME Keyring. Without one Harbor saves none. They belong to one profile and one exact site, and nothing is saved or filled in from a private window. The names of the sites and your user names there are not encrypted. A password you copy leaves the clipboard after a minute, if Harbor is still running.
 - What you type in the command bar stays on your computer until you press Enter, unless you turn on search suggestions, which send it to your search engine as you type. They are off by default and never used in private windows.
 - A private window keeps its tabs, history and cookies in memory and forgets them when you close it. Files you download from one stay, and the sites you visit and your network can still see you.
+- A site has to ask every time it wants to see your screen. On Wayland your desktop then asks which window or screen it may see. Elsewhere it is the main screen.
 - Sites get your camera, microphone and notifications only if you say yes. Your answer lasts until the tab leaves the site, unless you tick the box to remember it, and then it applies to that site in that profile. Settings lists the answers it remembers, and you can take each one back.
 - Sites cannot get your location unless you start Harbor with a Google API key of your own in the environment variable `GOOGLE_API_KEY`. Then they still have to ask, and Chromium finds the location through Google.
 
 ## What it does not do
 
-- No browser extensions, password manager, sync or import from other browsers.
+- No browser extensions and no sync. From other browsers it imports bookmarks, but no passwords or history.
+- Passwords are not filled in by themselves, in embedded frames or in separate sign-in windows, and Harbor does not suggest new ones.
 - No warnings about known dangerous sites, which mainstream browsers get from a service such as Google Safe Browsing.
 - No promise that you can sign in to a Google account. Google refuses browsers built on frameworks such as Electron. Harbor gives its real name on that page, as Google asks, but the answer may still be no.
-- No screen sharing, so you cannot present in a video call. Harbor tells you when a site tries.
 - No playback of copy-protected video, so most film and series services will not work.
-- No automatic updates. Security fixes in Chromium arrive only when you update Electron and rebuild, so do that often: `npm install --save-dev electron@latest && npx install-electron`, then `npm run build` and the tests. Electron fixes only its newest major versions, so moving to a new one every couple of months is part of staying safe. `npm update` alone never does that.
+- No updates by itself. Security fixes in Chromium arrive with a new version of Electron. Harbor looks for one every day and tells you, but you start the update, from that message, from Settings or with `scripts/update.sh`. It needs Node.js and npm, takes a few minutes, tests the result and goes back to the version you had if anything fails. `package.json` changes with it.
 - No installer, and no macOS or Windows version.
 - Downloads do not go on after Harbor quits, and the list of them starts empty each time. Harbor asks before it quits while one is running.
 - A page with an invalid certificate cannot be opened. There is no way around the warning.
