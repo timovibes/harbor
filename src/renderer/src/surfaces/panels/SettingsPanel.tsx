@@ -6,6 +6,7 @@ import { Select, Switch } from '../../ui'
 import { About } from './About'
 import { Appearance } from './Appearance'
 import { ClearData } from './ClearData'
+import { ImportBookmarks } from './ImportBookmarks'
 import { PanelSheet } from './PanelSheet'
 import { ProfilesOverview } from './ProfilesOverview'
 import { SitePermissions } from './SitePermissions'
@@ -34,6 +35,7 @@ const update = (patch: Partial<Settings>): void => send({ type: 'settings.update
 
 export function SettingsPanel() {
   const settings = useSnapshot((s) => s.snapshot?.settings)
+  const isPrivate = useSnapshot((s) => s.snapshot?.private ?? false)
   if (!settings) return null
   const engine = SEARCH_ENGINES[settings.searchEngine]
   const isTop = settings.tabLayout === 'top'
@@ -123,6 +125,12 @@ export function SettingsPanel() {
           </Setting>
           <ClearData />
         </Group>
+
+        {!isPrivate && (
+          <Group title="Bookmarks">
+            <ImportBookmarks />
+          </Group>
+        )}
 
         <Group title="Site permissions">
           <SitePermissions />

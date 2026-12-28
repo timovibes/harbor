@@ -1,4 +1,4 @@
-import type { FindResult, HistoryEntry, Id, PinnedNode, Rect, SavedPermission, Settings, Snapshot, SpaceTheme, TabSection, TopSite, UpdateStatus } from './types'
+import type { BookmarkSource, FindResult, HistoryEntry, Id, PinnedNode, Rect, SavedPermission, Settings, Snapshot, SpaceTheme, TabSection, TopSite, UpdateStatus } from './types'
 
 /**
  * Three channels, all typed here:
@@ -113,6 +113,8 @@ export type Command =
   | { type: 'download.showInFolder'; id: Id }
   | { type: 'download.clearFinished' }
   | { type: 'history.delete'; url: string }
+  /** Adds the bookmarks of another browser to the active space, in folders. */
+  | { type: 'bookmarks.import'; sourceId: string }
   | { type: 'data.clear'; what: Array<'history' | 'cookies' | 'cache'>; since: 'hour' | 'day' | 'all' }
 
 export type CommandType = Command['type']
@@ -131,6 +133,7 @@ export interface QueryMap {
   /** Sorted by origin. [] in a private window. */
   'permissions.saved': { args: Record<string, never>; result: SavedPermission[] }
   'app.info': { args: Record<string, never>; result: { version: string; electron: string; chrome: string } }
+  'bookmarks.sources': { args: Record<string, never>; result: BookmarkSource[] }
   'update.check': { args: Record<string, never>; result: UpdateStatus }
 }
 

@@ -5,12 +5,13 @@ import {
 } from '@shared/types'
 import {
   activateSpace, activateTab, addToSplit, clearToday, closeTab, createFolder, createSpace, deleteFolder, deleteSpace,
-  dissolveSplit, moveFolder, moveSpace, moveTab, orderedTabs, removeFromSplit, removeTab, renameFolder, resizeSplit,
+  dissolveSplit, importBookmarks, moveFolder, moveSpace, moveTab, orderedTabs, removeFromSplit, removeTab, renameFolder, resizeSplit,
   restoreArchived, setSection, setSplitDirection, splitOf, toggleFolder, updateSpace, updateTab
 } from '@shared/workspace'
-import { clipboard } from 'electron'
+import { app, clipboard } from 'electron'
 import type { BrowserController } from '../controller'
 import { popUpFolderMenu, popUpSpaceMenu, popUpTabMenu } from '../menus'
+import { readBookmarks } from '../services/bookmarks'
 import type { Page } from './page'
 
 type Handlers = { [T in CommandType]: (c: BrowserController, command: CommandOf<T>) => void }
@@ -189,6 +190,7 @@ const HANDLERS: Handlers = {
   'download.showInFolder': (c, { id }) => c.downloads.showInFolder(id),
   'download.clearFinished': (c) => c.downloads.clearFinished(),
   'history.delete': (c, { url }) => c.app.services.history.delete(url),
+  'bookmarks.import': (c, { sourceId }) => void importFrom(c, sourceId),
   'data.clear': (c, command) => void clearData(c, command)
 }
 
@@ -244,6 +246,16 @@ function neighbour(ids: Id[], current: Id | null, delta: 1 | -1): Id | undefined
   const at = current === null ? -1 : ids.indexOf(current)
   if (at === -1) return delta === 1 ? ids[0] : ids.at(-1)
   return ids[(at + delta + ids.length) % ids.length]
+}
+
+async function importFrom(c: BrowserController, sourceId: string): Promise<void> {
+  if (c.isPrivate) return
+  const folders = await readBookmarks(app.getPath('home'), sourceId)
+  if (!folders) return c.toast('Harbor could not read those bookmarks', 'error')
+  const { state, added } = importBookmarks(c.state, c.state.activeSpaceId, folders, c.stamp())
+  c.update(state)
+  if (added) c.toast(`Added ${added} ${added === 1 ? 'bookmark' : 'bookmarks'} to your pinned tabs`, 'success')
+  else c.toast('There was nothing new to add', 'info')
 }
 
 async function clearData(c: BrowserController, command: CommandOf<'data.clear'>): Promise<void> {

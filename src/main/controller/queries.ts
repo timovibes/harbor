@@ -2,6 +2,7 @@ import type { QueryMap, QueryName } from '@shared/ipc'
 import { hostOf } from '@shared/address'
 import { app } from 'electron'
 import type { BrowserController } from '../controller'
+import { bookmarkSources } from '../services/bookmarks'
 import { checkForUpdate } from '../services/updates'
 import type { Query } from '../validate'
 
@@ -26,6 +27,8 @@ export function answerQuery(c: BrowserController, query: Query): Answer | Promis
       return c.isPrivate ? [] : services.permissions.saved()
     case 'app.info':
       return { version: app.getVersion(), electron: process.versions.electron, chrome: process.versions.chrome }
+    case 'bookmarks.sources':
+      return c.isPrivate ? [] : bookmarkSources(app.getPath('home'))
     case 'update.check':
       return checkForUpdate()
   }

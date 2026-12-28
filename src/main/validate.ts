@@ -192,6 +192,7 @@ const COMMANDS: { [T in CommandType]: Shape<Omit<CommandOf<T>, 'type'>> } = {
   'download.showInFolder': { id },
   'download.clearFinished': {},
   'history.delete': { url },
+  'bookmarks.import': { sourceId: text(1000) },
   'data.clear': { what: list(oneOf('history', 'cookies', 'cache'), 3, 1), since: oneOf('hour', 'day', 'all') }
 }
 
@@ -203,6 +204,7 @@ const QUERIES: { [N in QueryName]: Shape<QueryMap[N]['args']> } = {
   'suggest.search': { query: text(1000) },
   'permissions.saved': {},
   'app.info': {},
+  'bookmarks.sources': {},
   'update.check': {}
 }
 
