@@ -18,7 +18,7 @@ import { answerQuery } from './controller/queries'
 import { SignIns } from './controller/sign-ins'
 import { SnapshotPublisher } from './controller/snapshot-publisher'
 import { boundedUrl, searchUrl, shownSite } from './controller/sites'
-import { popUpPageMenu } from './menus'
+import { offerLogins, popUpPageMenu } from './menus'
 import { isFromUi, lockUi } from './security'
 import { createDownloads } from './services/downloads'
 import type { DownloadService, Off } from './services/types'
@@ -112,7 +112,13 @@ export class BrowserController {
       uiSession: app.ui.session,
       external: (tabId, pageUrl, url) => services.permissions.requestExternal(tabId, pageUrl, url),
       openTab: (url, owner, background) => this.openTab(url, { opener: owner, background }),
-      contextMenu: (contents, window, params) => popUpPageMenu(this, contents, window, params)
+      contextMenu: (contents, window, params) => popUpPageMenu(this, contents, window, params),
+      used: ({ tabId }, contents, window) => {
+        void this.passwords.used({ tabId, contents })
+        void offerLogins(this, { tabId, contents }, window)
+      },
+      changed: ({ tabId }, contents) => void this.passwords.look({ tabId, contents }),
+      closed: ({ tabId }, contents) => void this.passwords.closed({ tabId, contents })
     })
 
     this.connectUi()
@@ -575,7 +581,7 @@ export class BrowserController {
       settings.onChange(applySettings),
       services.permissions.onChange(() => this.publisher.mark('permissions')),
       services.passwords.onChange(() => {
-        for (const page of this.views.all()) page.setLogins(this.passwords.countFor(page))
+        for (const page of this.views.all()) page.setLogins(this.passwords.loginsFor(page).length)
       }),
       services.shields.onBlocked((id) => this.views.all().find(({ contents }) => contents.id === id)?.countBlocked()),
       this.downloads.onChange(() => this.publisher.mark('downloads')),

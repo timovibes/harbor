@@ -23,6 +23,11 @@ interface PopupHost {
   external(tabId: Id, pageUrl: string, targetUrl: string): void
   openTab(url: string, owner: Page, background: boolean): void
   contextMenu(contents: WebContents, window: BaseWindow, params: ContextMenuParams): void
+  /** The user clicked in the popup or pressed Enter. */
+  used(owner: Page, contents: WebContents, window: BaseWindow): void
+  /** The popup shows another page, or has changed the one it shows. */
+  changed(owner: Page, contents: WebContents): void
+  closed(owner: Page, contents: WebContents): void
 }
 
 interface Popup {
@@ -83,6 +88,7 @@ export class Popups {
     contents.once('destroyed', () => {
       this.popups.delete(contents)
       owner.popups--
+      this.host.closed(owner, contents)
     })
 
     watchExternalLinks(contents, gesture, (url, asker) => this.host.external(owner.tabId, asker, url))
@@ -102,7 +108,15 @@ export class Popups {
     contents.on('did-create-window', (child, childDetails) =>
       this.add(owner, child.webContents, childDetails, { contents, gesture }))
     contents.on('context-menu', (_event, params) => this.host.contextMenu(contents, window, params))
+    contents.on('before-mouse-event', (_event, { type }) => {
+      if (type === 'mouseUp') this.host.used(owner, contents, window)
+    })
+    contents.on('did-stop-loading', () => this.host.changed(owner, contents))
+    contents.on('did-navigate-in-page', (_event, _url, isMainFrame) => {
+      if (isMainFrame) this.host.changed(owner, contents)
+    })
     contents.on('before-input-event', (event, { type, key, control, alt, shift, meta }) => {
+      if (type === 'keyDown' && key === 'Enter') this.host.used(owner, contents, window)
       if (type !== 'keyDown' || key.toLowerCase() !== 'w' || !control || alt || shift || meta) return
       event.preventDefault()
       window.close()

@@ -8,6 +8,7 @@ import {
 import type { BrowserController } from './controller'
 import { copyLink } from './controller/commands'
 import type { Page } from './controller/page'
+import type { Place } from './controller/passwords'
 import { judgeUrl } from './security'
 import { plainText } from './services/plain-text'
 
@@ -17,10 +18,12 @@ type Groups = Array<Array<Item | false | null>>
 
 const MAX_LABEL = 40
 
-function popUp(window: BaseWindow, groups: Groups, options: Pick<ContextMenuParams, 'menuSourceType'> | null = null): void {
+type Where = Partial<Pick<ContextMenuParams, 'menuSourceType'>> & { x?: number; y?: number }
+
+function popUp(window: BaseWindow, groups: Groups, { menuSourceType, x, y }: Where = {}): void {
   const filled = groups.map((group) => group.filter((item): item is Item => Boolean(item))).filter((group) => group.length > 0)
   const template = filled.flatMap((group, i): Item[] => (i === 0 ? group : [{ type: 'separator' }, ...group]))
-  Menu.buildFromTemplate(template).popup({ window, sourceType: options?.menuSourceType })
+  Menu.buildFromTemplate(template).popup({ window, sourceType: menuSourceType, ...(x !== undefined && y !== undefined && { x, y }) })
 }
 
 /** Text from a page or the user as part of a label. A single "&" would underline the next letter instead of showing. */
@@ -41,6 +44,7 @@ export function popUpPageMenu(c: BrowserController, contents: WebContents, windo
     window,
     [
       spelling(contents, params),
+      page && params.isEditable && isInMainFrame(contents, params) ? loginItems(c, { tabId: page.tabId, contents }) : [],
       isLink ? linkItems(c, link, page, isPopup) : [],
       params.mediaType === 'image' ? imageItems(contents, page, params) : [],
       editItems(contents, params),
@@ -48,7 +52,7 @@ export function popUpPageMenu(c: BrowserController, contents: WebContents, windo
       !isLink && !params.isEditable && selection === '' && params.mediaType === 'none' ? historyItems(contents) : [],
       [{ label: 'Inspect', click: whileOpen(contents, () => contents.inspectElement(params.x, params.y)) }]
     ],
-    params
+    { menuSourceType: params.menuSourceType }
   )
 }
 
@@ -142,13 +146,37 @@ function historyItems(contents: WebContents): Item[] {
 
 // Passwords
 
+const isInMainFrame = ({ mainFrame }: WebContents, { frame }: ContextMenuParams): boolean =>
+  !frame || frame.frameTreeNodeId === mainFrame.frameTreeNodeId
+
+const loginItems = (c: BrowserController, place: Place): Item[] =>
+  c.passwords.loginsFor(place).map(({ id, username }) => ({
+    label: username ? `Fill in the password for ${labelText(username)}` : 'Fill in your password',
+    click: whileOpen(place.contents, () => void c.passwords.fill(place, id))
+  }))
+
+/** The addresses where a window has asked already. */
+const asked = new WeakMap<WebContents, string>()
+
+/**
+ * A sign-in window has no address bar to put a key in, so a click in an empty field brings up the logins for it. Only
+ * once for each page: whoever closes the menu wants to type.
+ */
+export async function offerLogins(c: BrowserController, place: Place, window: BaseWindow): Promise<void> {
+  const { contents } = place
+  if (contents.isDestroyed() || asked.get(contents) === contents.getURL()) return
+  const field = await c.passwords.placeToFill(place)
+  if (!field || contents.isDestroyed() || window.isDestroyed()) return
+  asked.set(contents, contents.getURL())
+  const zoom = contents.getZoomFactor()
+  popUp(window, [loginItems(c, place)], { x: Math.round(field.x * zoom), y: Math.round(field.y * zoom) })
+}
+
 /** Fills in the only login for the page at once, and asks which one when there are more. */
 export function popUpLoginMenu(c: BrowserController, tabId: Id): void {
-  const tab = c.getTab(tabId)
   const page = c.views.get(tabId)
-  if (!tab || !page) return
-  const origin = c.passwords.originOf(page)
-  const logins = origin ? c.app.services.passwords.loginsFor(tab.profileId, origin) : []
+  if (!page) return
+  const logins = c.passwords.loginsFor(page)
   const [only, ...more] = logins
   if (!only) return
   if (more.length === 0) return void c.passwords.fill(page, only.id)

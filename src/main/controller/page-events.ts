@@ -44,7 +44,7 @@ export function pageHost(c: BrowserController): PageHost {
         ...(kind === 'in-page' && { title: tab.title })
       })
       recordVisit(c, page, url, before, kind, status)
-      page.setLogins(c.passwords.countFor(page))
+      page.setLogins(c.passwords.loginsFor(page).length)
       if (kind === 'in-page') void c.passwords.look(page)
     },
 
@@ -107,7 +107,7 @@ export function pageHost(c: BrowserController): PageHost {
       const how = c.views.drop(page)
       if (!how) return
       c.app.services.permissions.dropTab(page.tabId)
-      if (how !== 'slept') c.passwords.dropTab(page.tabId)
+      if (how !== 'slept') c.passwords.dropTab(page)
       c.publisher.mark('runtime')
       if (how === 'slept') c.sync()
       else if (page.closing) page.closing()

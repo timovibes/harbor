@@ -90,7 +90,18 @@ function tools() {
     return 'username'
   }
 
-  return { read, state, fill }
+  /** Where the field is that has the keyboard, if it is an empty one that a login goes into. */
+  function empty(): { x: number; y: number } | null {
+    const field = document.activeElement
+    if (!(field instanceof HTMLInputElement) || field.value !== '' || field.readOnly || !isVisible(field)) return null
+    const isForLogin = isPassword(field)
+      ? !/new-password/.test(hint(field))
+      : isName(field) && (/username|email/.test(hint(field)) || inputs.some((each) => isPassword(each) && each.form === field.form && isVisible(each)))
+    const { left, bottom } = field.getBoundingClientRect()
+    return isForLogin ? { x: left, y: bottom } : null
+  }
+
+  return { read, state, fill, empty }
 }
 
 async function run<T>(contents: WebContents, call: string): Promise<T | null> {
@@ -105,5 +116,6 @@ async function run<T>(contents: WebContents, call: string): Promise<T | null> {
 
 export const readLogin = (contents: WebContents): Promise<TypedLogin | null> => run(contents, 'read()')
 export const readForm = (contents: WebContents): Promise<FormState | null> => run(contents, 'state()')
+export const emptyField = (contents: WebContents): Promise<{ x: number; y: number } | null> => run(contents, 'empty()')
 export const fillLogin = async (contents: WebContents, login: TypedLogin): Promise<FillResult> =>
   (await run<FillResult>(contents, `fill(${JSON.stringify(login)})`)) ?? 'none'

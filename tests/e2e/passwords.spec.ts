@@ -25,6 +25,7 @@ const test = base.extend<{ site: { url(host: string, path?: string): string } }>
       request.on('end', () => {
         const isRight = new URLSearchParams(body).get('pass') === 'right horse'
         const html = request.url === '/app' ? APP
+          : request.url?.startsWith('/opener') ? page('Shop', `<button id="open" onclick="window.open('/window', 'signin', 'popup,width=420,height=420')">Sign in</button>`)
           : request.method === 'POST' && isRight ? page('Welcome', 'Hello')
           : FORM(request.method === 'POST' ? 'Wrong password' : '')
         response.writeHead(200, { 'content-type': 'text/html' }).end(html)
@@ -133,4 +134,90 @@ test('Settings lists passwords without showing them, and can remove one', async 
   await win.ui.getByRole('button', { name: /^Remove the password for/ }).click()
   await win.ui.getByRole('dialog', { name: 'Remove this password?' }).getByRole('button', { name: 'Remove' }).click()
   await win.waitFor('it is gone', ({ runtime }) => runtime[id]!.logins === 0)
+})
+
+// Sign-in windows
+
+/** What is in the menus that open, instead of showing them. Every menu picks its first item at once if `pick` is set. */
+const watchMenus = (win: HarborWindow, pick: boolean): Promise<void> =>
+  win.app.evaluate(({ Menu }, pick) => {
+    const seen: string[][] = []
+    Object.assign(globalThis, { harnessMenus: seen })
+    Menu.prototype.popup = function (this: Electron.Menu) {
+      seen.push(this.items.map(({ label }) => label))
+      if (pick) (this.items[0]!.click as () => void)()
+    }
+  }, pick)
+const menus = (win: HarborWindow): Promise<string[][]> =>
+  win.app.evaluate(() => (globalThis as unknown as { harnessMenus: string[][] }).harnessMenus)
+
+/** A click and typing in the sign-in window. */
+const inWindow = (win: HarborWindow, selector: string, text = ''): Promise<void> =>
+  win.app.evaluate(async ({ BrowserWindow }, { selector, text }) => {
+    const { webContents: contents } = BrowserWindow.getAllWindows()[0]!
+    const point = await contents.executeJavaScript(`(() => {
+      const box = document.querySelector('${selector}').getBoundingClientRect()
+      return { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) }
+    })()`)
+    contents.focus()
+    for (const type of ['mouseDown', 'mouseUp'] as const) contents.sendInputEvent({ type, ...point, button: 'left', clickCount: 1 })
+    for (const keyCode of text) contents.sendInputEvent({ type: 'char', keyCode })
+  }, { selector, text })
+
+async function openSignIn(win: HarborWindow, url: string): Promise<Id> {
+  const { id } = await win.open(url)
+  await win.click(id, '#open')
+  await until('the window is open', () =>
+    win.app.evaluate(async ({ BrowserWindow }) => {
+      const contents = BrowserWindow.getAllWindows()[0]?.webContents
+      return contents !== undefined && !contents.isLoading() && contents.getURL().endsWith('/window') && BrowserWindow.getAllWindows()[0]!.isVisible()
+    }))
+  return id
+}
+
+const valuesInWindow = (win: HarborWindow): Promise<string> =>
+  win.app.evaluate(({ BrowserWindow }) =>
+    BrowserWindow.getAllWindows()[0]!.webContents.executeJavaScript(
+      "['user', 'pass'].map((id) => document.getElementById(id).value).join()"))
+
+test('a password typed in a sign-in window is offered in the main one, and filled in there next time', async ({ win, site }) => {
+  await watchMenus(win, true)
+  const id = await openSignIn(win, site.url('bank', '/opener'))
+  await inWindow(win, '#user', 'ada')
+  await inWindow(win, '#pass', 'right horse')
+  expect(await menus(win)).toEqual([])
+  await inWindow(win, '#go')
+  expect(await offer(win)).toMatchObject({ tabId: id, username: 'ada' })
+  await save(win)
+  await win.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.close())
+
+  await openSignIn(win, site.url('bank', '/opener?again'))
+  await inWindow(win, '#user')
+  await until('the form is filled in', async () => (await valuesInWindow(win)) === 'ada,right horse')
+  expect(await menus(win)).toEqual([['Fill in the password for ada']])
+})
+
+test('a sign-in window that closes itself when it is done still leads to an offer', async ({ win, site }) => {
+  await openSignIn(win, site.url('bank', '/opener'))
+  await win.app.evaluate(({ BrowserWindow }) =>
+    BrowserWindow.getAllWindows()[0]!.webContents.executeJavaScript(
+      "void document.querySelector('form').addEventListener('submit', (event) => { event.preventDefault(); setTimeout(() => window.close(), 150) })"))
+  await inWindow(win, '#user', 'ada')
+  await inWindow(win, '#pass', 'right horse')
+  await inWindow(win, '#go')
+  expect(await offer(win)).toMatchObject({ username: 'ada' })
+})
+
+test('closing the menu in a sign-in window leaves the field alone', async ({ win, site }) => {
+  const { id } = await win.open(site.url('bank'))
+  await signIn(win, id, 'right horse')
+  await save(win)
+  await watchMenus(win, false)
+  await openSignIn(win, site.url('bank', '/opener'))
+  await inWindow(win, '#user')
+  await until('the menu opens', async () => (await menus(win)).length === 1)
+  await inWindow(win, '#pass')
+  await win.ui.waitForTimeout(400)
+  expect(await menus(win)).toHaveLength(1)
+  expect(await valuesInWindow(win)).toBe(',')
 })
