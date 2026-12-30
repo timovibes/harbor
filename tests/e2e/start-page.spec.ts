@@ -59,6 +59,24 @@ test('what is not a photo is refused, and a private window never shows one', asy
   await expect(hidden.ui.locator('.wallpaper')).toHaveCount(0)
 })
 
+test('the waves move only on the start page, and only when wanted', async ({ win, server }) => {
+  const drifting = win.ui.locator('.window[data-drifting]')
+  // The tests have no graphics chip, and without one the waves stay still.
+  await expect(drifting).toHaveCount(0)
+  await win.app.evaluate(({ app }) => {
+    app.getGPUFeatureStatus = () => ({ gpu_compositing: 'enabled' }) as Electron.GPUFeatureStatus
+    ;(globalThis as unknown as { harborTest: { controllers(): { publisher: { mark(part: string): void } }[] } })
+      .harborTest.controllers()[0]!.publisher.mark('window')
+  })
+  await expect(drifting).toHaveCount(1)
+  await win.send({ type: 'settings.update', patch: { movingWaves: false } })
+  await expect(drifting).toHaveCount(0)
+  await win.send({ type: 'settings.update', patch: { movingWaves: true } })
+  await expect(drifting).toHaveCount(1)
+  await win.open(server.url('/plain'))
+  await expect(drifting).toHaveCount(0)
+})
+
 test('the calm style is flat', async ({ win }) => {
   await win.press('Control+,')
   await win.ui.getByRole('radio', { name: 'Calm' }).check()

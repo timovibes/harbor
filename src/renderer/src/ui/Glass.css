@@ -1,11 +1,37 @@
-/* A layer of its own behind the content: an element with a backdrop filter would trap whatever is fixed inside it. */
+/*
+ * A layer of its own behind the content: an element with a backdrop filter would trap whatever is fixed inside it. The
+ * glass is nearly clear, with a sheen where the light falls on it.
+ */
 .glass {
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: var(--glass);
+  background: var(--sheen), var(--glass);
   box-shadow: var(--shadow-glass);
-  backdrop-filter: blur(calc(var(--frost) * 1px)) saturate(1.5);
+  backdrop-filter: blur(calc(var(--frost) * 1px)) saturate(1.35);
   pointer-events: none;
+}
+
+/* The polished edge: it catches the light at the top left, and once more where the light leaves. */
+.glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: var(--edge);
+  mask:
+    linear-gradient(black, black) content-box exclude,
+    linear-gradient(black, black);
+}
+
+/* The other styles are flat: nothing to look through, and so nothing to bend. */
+.window:not([data-style='glass']) .glass {
+  background: var(--glass);
+  backdrop-filter: none !important;
+}
+
+.window:not([data-style='glass']) .glass::before {
+  display: none;
 }

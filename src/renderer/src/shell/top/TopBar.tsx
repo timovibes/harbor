@@ -2,7 +2,7 @@ import { PanelTop, VenetianMask } from 'lucide-react'
 import { useRef } from 'react'
 import { useUi } from '../../store'
 import { Glass } from '../../ui'
-import { useSnap } from '../selectors'
+import { useBarFrost, useSnap } from '../selectors'
 import { DownloadsButton } from '../sidebar/DownloadsButton'
 import { HideButton } from '../sidebar/HideButton'
 import { MainMenu } from '../sidebar/MainMenu'
@@ -19,6 +19,7 @@ import './TopBar.css'
 export function TopBar() {
   const bar = useRef<HTMLElement>(null)
   const isPrivate = useSnap((s) => s.private)
+  const frost = useBarFrost()
   const hidden = useSnap((s) => s.settings.sidebarHidden)
   const peeking = useUi((s) => s.sidebarPeek)
   useSidebarPeek(bar, 'top')
@@ -26,7 +27,7 @@ export function TopBar() {
   return (
     <header ref={bar} className="chrome top-bar" aria-label="Tabs and address" inert={hidden && !peeking}>
       {hidden && <SpaceColours />}
-      <Glass frost={12} />
+      <Glass frost={frost} />
       <div className="top-row">
         <TabStrip />
         <WindowControls />

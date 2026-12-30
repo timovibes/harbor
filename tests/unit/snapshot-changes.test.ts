@@ -18,7 +18,7 @@ function snapshotWithArchive(): Snapshot {
     signIn: null,
     passwordOffer: null,
     peekTabId: null,
-    window: { maximized: false, fullscreen: false, focused: true }
+    window: { maximized: false, fullscreen: false, focused: true, smooth: true }
   }
 }
 

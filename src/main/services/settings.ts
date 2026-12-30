@@ -49,6 +49,7 @@ export function sanitizeSettings(raw: unknown): Settings {
     startup: input.startup === 'fresh' ? 'fresh' : DEFAULT_SETTINGS.startup,
     style: isStyle(input.style) ? input.style : DEFAULT_SETTINGS.style,
     accent: isAccentChoice(input.accent) ? input.accent : DEFAULT_SETTINGS.accent,
+    movingWaves: flag('movingWaves'),
     showClock: flag('showClock'),
     wallpaper: isWallpaper(input.wallpaper) ? input.wallpaper : DEFAULT_SETTINGS.wallpaper,
     readerSize: READER_SIZES.find((size) => size === input.readerSize) ?? DEFAULT_SETTINGS.readerSize,

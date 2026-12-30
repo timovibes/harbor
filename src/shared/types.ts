@@ -153,6 +153,8 @@ export interface Settings {
   style: StyleId
   /** The colour of what stands out in the styles that have a look of their own. */
   accent: AccentChoice
+  /** The waves drift slowly while the start page is on show. */
+  movingWaves: boolean
   showClock: boolean
   /** The name of the user's own photo behind the window. Only main sets it. */
   wallpaper: string | null
@@ -179,6 +181,7 @@ export const DEFAULT_SETTINGS: Settings = {
   startup: 'continue',
   style: 'glass',
   accent: 'own',
+  movingWaves: true,
   showClock: true,
   wallpaper: null,
   readerSize: 3,
@@ -318,5 +321,5 @@ export interface Snapshot {
   passwordOffer: PasswordOffer | null
   /** Tab shown in the floating peek card, not part of any list until promoted. */
   peekTabId: Id | null
-  window: { maximized: boolean; fullscreen: boolean; focused: boolean }
+  window: { maximized: boolean; fullscreen: boolean; focused: boolean; smooth: boolean }
 }

@@ -13,6 +13,12 @@
     visibility 0s;
 }
 
+/* On glass, what is pointed at gets lighter. On the panels and the menu, which can be white, it gets darker. */
+.window[data-style='glass'] :is(.tab-row, .folder-header, .new-tab, .split-row, .favorite, .chrome .icon-button) {
+  --row-hover: var(--glass-hover);
+  --row-active: var(--glass-active);
+}
+
 /* The wallpaper it only needs while it floats over a page. */
 .chrome > .space-colours {
   z-index: -1;

@@ -5,7 +5,7 @@ import type { Id, PermissionRequest, Settings, SignInRequest, Snapshot, Tab, Wor
 import {
   activateTab, addTab, addToSplit, createWorkspace, splitOf, startFresh, updateTab, visibleTabs, type Ctx, type TabPatch
 } from '@shared/workspace'
-import { BaseWindow, type Input, nativeTheme, type Referrer, type Session, WebContentsView, type WebContents } from 'electron'
+import { app as electronApp, BaseWindow, type Input, nativeTheme, type Referrer, type Session, WebContentsView, type WebContents } from 'electron'
 import { runCommand } from './controller/commands'
 import type { AppContext } from './controller/context'
 import { FindInPage } from './controller/find'
@@ -45,6 +45,9 @@ interface OpenOptions {
   /** A page Chromium has already made for this tab. */
   source?: AdoptedSource
 }
+
+/** Without a graphics chip every step of an animation behind glass is hard work for the processor. */
+const canAnimate = (): boolean => electronApp.getGPUFeatureStatus().gpu_compositing === 'enabled'
 
 /** One window: owns its workspace, runs its commands and keeps its pages in line with both. */
 export class BrowserController {
@@ -570,7 +573,7 @@ export class BrowserController {
       signIn: this.signIn,
       passwordOffer: this.fullscreenTabId ? null : this.passwords.offer,
       peekTabId: peek?.id ?? null,
-      window: { maximized: window.isMaximized(), fullscreen: window.isFullScreen(), focused: window.isFocused() }
+      window: { maximized: window.isMaximized(), fullscreen: window.isFullScreen(), focused: window.isFocused(), smooth: canAnimate() }
     }
   }
 

@@ -104,6 +104,7 @@ const settings = object<SettingsPatch>({
   startup: optional(oneOf('continue', 'fresh')),
   style: optional((value) => (isStyle(value) ? value : INVALID)),
   accent: optional((value) => (isAccentChoice(value) ? value : INVALID)),
+  movingWaves: optional(flag),
   showClock: optional(flag)
 })
 

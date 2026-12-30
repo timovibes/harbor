@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import { useSnapshot, useUi } from '../store'
 import { ContentPages, FindBar, PasswordBar, PermissionBar, Surfaces } from '../surfaces'
 import { SignInDialog } from '../surfaces/dialogs/SignInDialog'
+import './App.css'
 import { Backdrop } from './Backdrop'
 import { ContentFrame } from './content/ContentFrame'
 import { PANE_RADIUS } from './content/paneRadius'
@@ -17,7 +18,7 @@ import { TopBar } from './top/TopBar'
 import { useDocumentTheme } from './useDocumentTheme'
 import { useOverlay } from './useOverlay'
 import { useReturnFocus } from './useReturnFocus'
-import './App.css'
+import { useWindowFocus } from './useWindowFocus'
 
 export function App() {
   const ready = useSnapshot((s) => s.snapshot !== null)
@@ -36,6 +37,8 @@ function Window() {
   const isBare = useSnap(showsOnlyStart)
   const style = useSnap((s) => s.settings.style)
   const hasPhoto = useSnap(showsPhoto)
+  const isDrifting = useSnap((s) => s.settings.movingWaves && s.window.smooth && !showsPhoto(s))
+  const isFocused = useWindowFocus()
   const peeking = useUi((s) => s.sidebarPeek)
   const dragging = useDrag((s) => s.item !== null)
 
@@ -47,6 +50,7 @@ function Window() {
         data-style={style}
         data-bare={isBare || undefined}
         data-photo={hasPhoto || undefined}
+        data-drifting={(isBare && isDrifting && isFocused && style === 'glass') || undefined}
         data-sidebar={hidden ? (peeking ? 'peek' : 'hidden') : 'docked'}
         data-resizing={draftWidth !== null || undefined}
         data-dragging={dragging || undefined}

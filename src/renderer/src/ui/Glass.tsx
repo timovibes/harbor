@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useId, useRef, useState } from 'react'
+import { type CSSProperties, Fragment, useEffect, useId, useRef, useState } from 'react'
 import './Glass.css'
 
 interface GlassProps {
@@ -16,6 +16,13 @@ interface Lens {
 
 /** The lens is drawn once the size has been the same for this long; plain frosted glass fills in while it changes. */
 const SETTLE_MS = 120
+
+/** Real glass bends blue light more than red, which leaves a thin rainbow where it curves most. */
+const COLOURS = [
+  { name: 'red', bend: 0.86, only: '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0' },
+  { name: 'green', bend: 0.93, only: '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0' },
+  { name: 'blue', bend: 1, only: '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0' }
+]
 
 /**
  * The background of a glass panel. Like a real lens it bends what is behind it along its rim. The parent has to be
@@ -43,7 +50,7 @@ export function Glass({ frost }: GlassProps) {
 
   const style = {
     '--frost': frost,
-    ...(lens && { backdropFilter: `url(#${CSS.escape(id)}) saturate(1.5)` })
+    ...(lens && { backdropFilter: `url(#${CSS.escape(id)}) saturate(1.35)` })
   } as CSSProperties
   return (
     <span ref={layer} className="glass" style={style} aria-hidden>
@@ -61,7 +68,21 @@ export function Glass({ frost }: GlassProps) {
           >
             <feGaussianBlur in="SourceGraphic" stdDeviation={frost} edgeMode="duplicate" result="soft" />
             <feImage href={lens.map} x="0" y="0" width={lens.width} height={lens.height} preserveAspectRatio="none" result="lens" />
-            <feDisplacementMap in="soft" in2="lens" scale={lens.strength} xChannelSelector="R" yChannelSelector="G" />
+            {COLOURS.map(({ name, bend, only }) => (
+              <Fragment key={name}>
+                <feDisplacementMap
+                  in="soft"
+                  in2="lens"
+                  scale={lens.strength * bend}
+                  xChannelSelector="R"
+                  yChannelSelector="G"
+                  result={`${name}-bent`}
+                />
+                <feColorMatrix in={`${name}-bent`} values={only} result={name} />
+              </Fragment>
+            ))}
+            <feBlend in="red" in2="green" mode="screen" result="red-green" />
+            <feBlend in="red-green" in2="blue" mode="screen" />
           </filter>
         </svg>
       )}
@@ -74,8 +95,8 @@ function lensFor(element: HTMLElement): Lens | null {
   const height = element.offsetHeight
   if (width < 8 || height < 8) return null
   const radius = Math.min(parseFloat(getComputedStyle(element).borderTopLeftRadius) || 0, width / 2, height / 2)
-  const rim = Math.max(10, Math.min(radius || 18, 30, Math.min(width, height) / 2))
-  return { width, height, map: drawMap(width, height, radius, rim), strength: Math.round(Math.min(rim * 2.2, 60)) }
+  const rim = Math.max(10, Math.min(radius * 1.6 || 18, 38, Math.min(width, height) / 2))
+  return { width, height, map: drawMap(width, height, radius, rim), strength: Math.round(rim * 3.2) }
 }
 
 /** Red is the shift sideways and green the shift up or down, with none at 128: flat glass that curves at the rim. */

@@ -75,6 +75,15 @@ export function Appearance({ settings }: { settings: Settings }) {
         <div className="setting-title">Clock on the start page</div>
         <Switch label="Clock on the start page" checked={settings.showClock} onChange={(showClock) => update({ showClock })} />
       </div>
+      {style === 'glass' && !wallpaper && (
+        <div className="appearance-row">
+          <div>
+            <div className="setting-title">Moving waves</div>
+            <div className="setting-note">They drift slowly when the start page opens, and then come to rest.</div>
+          </div>
+          <Switch label="Moving waves" checked={settings.movingWaves} onChange={(movingWaves) => update({ movingWaves })} />
+        </div>
+      )}
     </>
   )
 }

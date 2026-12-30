@@ -9,6 +9,55 @@
   background: linear-gradient(172deg in oklab, var(--bg-a), var(--bg-b));
 }
 
-.waves-shapes {
-  filter: blur(2.5px);
+/* A tenth wider and an eighth of that higher on every side, which leaves room to drift without showing an end. */
+.waves svg {
+  position: absolute;
+  top: -8%;
+  left: -10%;
+  width: 120%;
+  height: 116%;
+}
+
+/* On the shape and not on its layer, which would blur it again for every step. */
+.waves path {
+  filter: blur(1.2px);
+}
+
+/* The light along the top of a wave: a fine line shows best how the glass bends. */
+.waves .crest {
+  fill: none;
+  stroke: var(--crest);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+  filter: none;
+}
+
+/*
+ * The waves pass each other slowly, and only while nothing else is on the wallpaper. Glass has to be drawn again for
+ * every step of what is behind it, so there are five a second, half a pixel each, and all waves take them at the same
+ * moment. After going out and back once they rest, so a start page that is left open costs nothing.
+ */
+.window[data-drifting] .backdrop .waves svg {
+  animation: wave-drift 60s steps(300, jump-none) 2 alternate;
+}
+
+.window[data-drifting] .backdrop .waves svg:nth-child(2) {
+  --drift: -6.5%;
+  --rise: -2%;
+}
+
+.window[data-drifting] .backdrop .waves svg:nth-child(3) {
+  --drift: 4%;
+  --rise: -3%;
+}
+
+.window[data-drifting] .backdrop .waves svg:nth-child(4) {
+  --drift: -7.5%;
+  --rise: 1.5%;
+}
+
+@keyframes wave-drift {
+  to {
+    transform: translate(var(--drift, 7.5%), var(--rise, 2.5%));
+  }
 }
