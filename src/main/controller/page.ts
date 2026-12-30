@@ -3,7 +3,7 @@ import {
   type BaseWindow, WebContentsView, type ContextMenuParams, type DidCreateWindowDetails, type Event, type HandlerDetails,
   type Input, type NavigationEntry, type Referrer, type Result, type Session, type WebContents, type WebPreferences, type WindowOpenHandlerResponse
 } from 'electron'
-import { judgeUrl, webPreferences } from '../security'
+import { mayLoad, webPreferences } from '../security'
 import { watchExternalLinks } from './external-links'
 import { Gesture } from './gesture'
 import { PageDialogs } from './page-dialogs'
@@ -115,7 +115,7 @@ export class Page {
   }
 
   load(url: string, options?: { httpReferrer?: Referrer }): void {
-    if (judgeUrl(url) !== 'page') {
+    if (!mayLoad(url)) {
       this.setError({ code: INVALID_URL, description: 'ERR_INVALID_URL', url })
       return
     }

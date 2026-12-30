@@ -22,6 +22,10 @@ export type ShortcutCommand =
   | 'bookmark'
   | 'print'
   | 'devtools'
+  | 'console'
+  | 'pickElement'
+  | 'phoneView'
+  | 'viewSource'
   | 'newPrivateWindow'
   | 'toggleFullscreen'
   | 'quit'
@@ -67,7 +71,7 @@ export const SHORTCUTS: Shortcut[] = [
 
   { id: 'page.editUrl', keys: ['Ctrl+L'], label: 'Edit the address', group: 'Page', run: { ui: 'commandBar.editUrl' } },
   { id: 'page.bookmark', keys: ['Ctrl+D'], label: 'Bookmark the page', group: 'Page', run: { command: 'bookmark' } },
-  { id: 'page.copyUrl', keys: ['Ctrl+Shift+C'], label: 'Copy the address', group: 'Page', run: { command: 'copyUrl' } },
+  { id: 'page.copyUrl', keys: ['Ctrl+Alt+C'], label: 'Copy the address', group: 'Page', run: { command: 'copyUrl' } },
   { id: 'page.back', keys: ['Alt+Left'], label: 'Back', group: 'Page', run: { command: 'back' } },
   { id: 'page.forward', keys: ['Alt+Right'], label: 'Forward', group: 'Page', run: { command: 'forward' } },
   { id: 'page.reload', keys: ['Ctrl+R', 'F5'], label: 'Reload', group: 'Page', run: { command: 'reload' } },
@@ -77,7 +81,12 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'page.zoomOut', keys: ['Ctrl+-'], label: 'Zoom out', group: 'Page', run: { command: 'zoomOut' } },
   { id: 'page.zoomReset', keys: ['Ctrl+0'], label: 'Reset zoom', group: 'Page', run: { command: 'zoomReset' } },
   { id: 'page.print', keys: ['Ctrl+P'], label: 'Print', group: 'Page', run: { command: 'print' } },
-  { id: 'page.devtools', keys: ['Ctrl+Shift+I', 'F12'], label: 'Developer tools', group: 'Page', run: { command: 'devtools' } },
+
+  { id: 'page.devtools', keys: ['Ctrl+Shift+I', 'F12'], label: 'Developer tools', group: 'Developer', run: { command: 'devtools' } },
+  { id: 'dev.console', keys: ['Ctrl+Shift+J'], label: 'Console', group: 'Developer', run: { command: 'console' } },
+  { id: 'dev.pick', keys: ['Ctrl+Shift+C'], label: 'Pick an element to inspect', group: 'Developer', run: { command: 'pickElement' } },
+  { id: 'dev.phone', keys: ['Ctrl+Shift+M'], label: 'Phone and tablet sizes', group: 'Developer', run: { command: 'phoneView' } },
+  { id: 'dev.source', keys: ['Ctrl+U'], label: 'View page source', group: 'Developer', run: { command: 'viewSource' } },
 
   { id: 'panel.bookmarks', keys: ['Ctrl+Shift+O'], label: 'Bookmarks', group: 'Window', run: { ui: 'panel.bookmarks' } },
   { id: 'panel.history', keys: ['Ctrl+H'], label: 'History', group: 'Window', run: { ui: 'panel.history' } },

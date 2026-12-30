@@ -1,6 +1,7 @@
 import { extname, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { app, net, protocol, type Event, type IpcMainEvent, type IpcMainInvokeEvent, type Session, type WebContents, type WebPreferences } from 'electron'
+import { isWebUrl } from '@shared/address'
 import { STAND_IN_SCHEME } from './services/stand-ins'
 
 /** Harbor's own interface. Only the UI session can load it, so a web page can neither open nor read it. */
@@ -131,6 +132,15 @@ export function judgeUrl(url: string): Verdict {
   if (PAGE_PROTOCOLS.has(scheme)) return 'page'
   return INTERNAL_PROTOCOLS.has(scheme) ? 'refused' : 'external'
 }
+
+const SOURCE = 'view-source:'
+
+/** The address that shows the source of a page. Only Harbor itself opens these: a page that links to one is refused. */
+export const sourceOf = (url: string): string => SOURCE + url
+
+/** The same as judgeUrl, for what Harbor loads itself. */
+export const mayLoad = (url: string): boolean =>
+  url.startsWith(SOURCE) ? isWebUrl(url.slice(SOURCE.length)) : judgeUrl(url) === 'page'
 
 type Navigation = Event<{ url: string; isMainFrame: boolean }>
 

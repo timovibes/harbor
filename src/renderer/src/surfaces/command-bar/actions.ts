@@ -116,6 +116,14 @@ function commandFor(command: ShortcutCommand, snapshot: Snapshot, tab: Tab | nul
       return isPage ? { type: 'bookmark.toggle', tabId } : null
     case 'devtools':
       return { type: 'tab.devtools', tabId }
+    case 'console':
+      return { type: 'page.devtools', tabId, view: 'console' }
+    case 'pickElement':
+      return isPage ? { type: 'page.devtools', tabId, view: 'pick' } : null
+    case 'phoneView':
+      return isPage ? { type: 'page.devtools', tabId, view: 'phone' } : null
+    case 'viewSource':
+      return isPage ? { type: 'page.source', tabId } : null
   }
 }
 

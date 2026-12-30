@@ -9,6 +9,7 @@ import { plainText } from '../services/plain-text'
 import { watchExternalLinks } from './external-links'
 import { FullscreenNotice } from './fullscreen-notice'
 import { Gesture } from './gesture'
+import { isDevToolsKey, toggleDevTools } from './devtools'
 import type { Page } from './page'
 import { PageDialogs } from './page-dialogs'
 import { mayComeToFront, type Opener } from './popup-origin'
@@ -117,6 +118,10 @@ export class Popups {
     })
     contents.on('before-input-event', (event, { type, key, control, alt, shift, meta }) => {
       if (type === 'keyDown' && key === 'Enter') this.host.used(owner, contents, window)
+      if (type === 'keyDown' && isDevToolsKey({ key, control, shift, alt })) {
+        event.preventDefault()
+        return toggleDevTools(contents)
+      }
       if (type !== 'keyDown' || key.toLowerCase() !== 'w' || !control || alt || shift || meta) return
       event.preventDefault()
       window.close()

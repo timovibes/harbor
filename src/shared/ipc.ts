@@ -122,6 +122,9 @@ export type Command =
   | { type: 'history.delete'; url: string }
   /** Adds the bookmarks of another browser to the active space, in folders. */
   | { type: 'bookmarks.import'; sourceId: string }
+  | { type: 'page.devtools'; tabId: Id; view: 'console' | 'pick' | 'phone' }
+  /** Opens the source of a page in a tab of its own. */
+  | { type: 'page.source'; tabId: Id }
   /** Puts a star on a page, or takes it away. */
   | { type: 'bookmark.toggle'; tabId: Id }
   | { type: 'bookmark.delete'; bookmarkId: Id }

@@ -199,6 +199,8 @@ const COMMANDS: { [T in CommandType]: Shape<Omit<CommandOf<T>, 'type'>> } = {
   'download.clearFinished': {},
   'history.delete': { url },
   'bookmarks.import': { sourceId: text(1000) },
+  'page.devtools': { tabId: id, view: oneOf('console', 'pick', 'phone') },
+  'page.source': { tabId: id },
   'bookmark.toggle': { tabId: id },
   'bookmark.delete': { bookmarkId: id },
   'data.clear': { what: list(oneOf('history', 'cookies', 'cache'), 3, 1), since: oneOf('hour', 'day', 'all') }

@@ -12,6 +12,8 @@ import { app, clipboard } from 'electron'
 import type { BrowserController } from '../controller'
 import { popUpFolderMenu, popUpLoginMenu, popUpSpaceMenu, popUpTabMenu } from '../menus'
 import { readBookmarks } from '../services/bookmarks'
+import { sourceOf } from '../security'
+import { showDevTools, toggleDevTools } from './devtools'
 import type { Page } from './page'
 
 type Handlers = { [T in CommandType]: (c: BrowserController, command: CommandOf<T>) => void }
@@ -74,10 +76,7 @@ const HANDLERS: Handlers = {
     const url = c.getTab(tabId)?.url
     if (url) copyLink(c, url)
   },
-  'tab.devtools': withPage(({ contents }) => {
-    if (contents.isDevToolsOpened()) contents.closeDevTools()
-    else contents.openDevTools({ mode: 'detach' })
-  }),
+  'tab.devtools': withPage(({ contents }) => toggleDevTools(contents)),
   'tab.print': withPage(({ contents }) => contents.print()),
   'tab.contextMenu': (c, { tabId }) => popUpTabMenu(c, tabId),
   'tab.cycle': (c, { delta }) => {
@@ -198,6 +197,14 @@ const HANDLERS: Handlers = {
   'download.clearFinished': (c) => c.downloads.clearFinished(),
   'history.delete': (c, { url }) => c.app.services.history.delete(url),
   'bookmarks.import': (c, { sourceId }) => void importFrom(c, sourceId),
+  'page.devtools': (c, { tabId, view }) => {
+    const page = c.views.get(tabId)
+    if (page) void showDevTools(page.contents, view)
+  },
+  'page.source': (c, { tabId }) => {
+    const page = c.views.get(tabId)
+    if (page && isWebUrl(page.url)) c.openTab(sourceOf(page.url), { opener: page })
+  },
   'bookmark.toggle': (c, { tabId }) => toggleBookmark(c, tabId),
   'bookmark.delete': (c, { bookmarkId }) => {
     if (!c.app.services.bookmarks.delete(bookmarkId)) c.toast('Could not remove the bookmark', 'error')

@@ -42,7 +42,7 @@ describe('matchShortcut', () => {
     ['ArrowRight', 'ArrowRight', ['alt'], 'page.forward'],
     ['f', 'KeyF', ['control'], 'page.find'],
     ['0', 'Digit0', ['control'], 'page.zoomReset'],
-    ['C', 'KeyC', ['control', 'shift'], 'page.copyUrl'],
+    ['C', 'KeyC', ['control', 'shift'], 'dev.pick'],
     ['h', 'KeyH', ['control'], 'panel.history'],
     ['j', 'KeyJ', ['control'], 'panel.downloads'],
     ['A', 'KeyA', ['control', 'shift'], 'panel.archive'],

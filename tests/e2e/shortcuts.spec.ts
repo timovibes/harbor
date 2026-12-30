@@ -43,7 +43,7 @@ test('page shortcuts do their job and the page never sees them', async ({ win, s
   await win.waitFor('the page is larger', ({ runtime }) => runtime[id]!.zoom > 1)
   await win.press('Control+0')
   await win.waitFor('the page is back to 100%', ({ runtime }) => runtime[id]!.zoom === 1)
-  await win.press('Control+Shift+C')
+  await win.press('Control+Alt+C')
   await until('the address is on the clipboard', () =>
     win.app.evaluate(async ({ clipboard }, url) => (await clipboard.readText()) === url, server.url('/plain?title=page')))
   await win.press('a')

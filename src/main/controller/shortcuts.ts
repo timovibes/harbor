@@ -91,6 +91,14 @@ function runOnTab(c: BrowserController, command: TabShortcut, tabId: Id): void {
       return c.run({ type: 'bookmark.toggle', tabId })
     case 'devtools':
       return c.run({ type: 'tab.devtools', tabId })
+    case 'console':
+      return c.run({ type: 'page.devtools', tabId, view: 'console' })
+    case 'pickElement':
+      return c.run({ type: 'page.devtools', tabId, view: 'pick' })
+    case 'phoneView':
+      return c.run({ type: 'page.devtools', tabId, view: 'phone' })
+    case 'viewSource':
+      return c.run({ type: 'page.source', tabId })
   }
 }
 

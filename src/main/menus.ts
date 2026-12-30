@@ -50,7 +50,10 @@ export function popUpPageMenu(c: BrowserController, contents: WebContents, windo
       editItems(contents, params),
       selection !== '' && !isLink ? [searchItem(c, selection, page)] : [],
       !isLink && !params.isEditable && selection === '' && params.mediaType === 'none' ? historyItems(contents) : [],
-      [{ label: 'Inspect', click: whileOpen(contents, () => contents.inspectElement(params.x, params.y)) }]
+      [
+        { label: 'View page source', visible: !isPopup && isWebUrl(contents.getURL()), click: () => page && c.run({ type: 'page.source', tabId: page.tabId }) },
+        { label: 'Inspect', click: whileOpen(contents, () => contents.inspectElement(params.x, params.y)) }
+      ]
     ],
     { menuSourceType: params.menuSourceType }
   )
