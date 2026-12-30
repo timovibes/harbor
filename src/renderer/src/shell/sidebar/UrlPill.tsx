@@ -1,6 +1,9 @@
 import { displayUrl, hostOf, isWebUrl, splitHost } from '@shared/address'
 import type { TabRuntime } from '@shared/types'
-import { Check, Globe, House, KeyRound, Link, Lock, Search, ShieldCheck, Star, TriangleAlert } from 'lucide-react'
+import {
+  BookOpen, Check, Globe, House, KeyRound, Link, Lock, PictureInPicture2, Search, ShieldCheck, Star,
+  TriangleAlert
+} from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { activeTab, handleUiAction, send, useUi } from '../../store'
 import { IconButton } from '../../ui'
@@ -21,11 +24,13 @@ export function UrlPill() {
       loading: runtime?.loading ?? false,
       zoom: runtime?.zoom ?? 1,
       logins: runtime?.logins ?? 0,
+      reader: runtime?.reader ?? 'none',
+      hasVideo: runtime?.hasVideo ?? false,
       isBookmarked: tab !== null && s.bookmarks.some((bookmark) => bookmark.url === tab.url),
       canBookmark: tab !== null && isWebUrl(tab.url) && !runtime?.error
     }
   })
-  const { tabId, url, host, blocked, loading, zoom, logins, isBookmarked, canBookmark } = page
+  const { tabId, url, host, blocked, loading, zoom, logins, reader, hasVideo, isBookmarked, canBookmark } = page
   if (!tabId || !host) {
     return (
       <div className="url-pill">
@@ -60,6 +65,18 @@ export function UrlPill() {
           <ShieldCheck size={13} />
           {blocked > 999 ? '999+' : blocked}
         </span>
+      )}
+      {hasVideo && (
+        <IconButton icon={PictureInPicture2} size={14} label="Float the video" onClick={() => send({ type: 'page.float', tabId })} />
+      )}
+      {reader !== 'none' && (
+        <IconButton
+          icon={BookOpen}
+          size={14}
+          label={reader === 'on' ? 'Leave reader mode' : 'Reader mode'}
+          active={reader === 'on'}
+          onClick={() => send({ type: 'page.reader', tabId })}
+        />
       )}
       {logins > 0 && (
         <IconButton icon={KeyRound} size={14} label="Fill in your password" onClick={() => send({ type: 'password.fill', tabId })} />

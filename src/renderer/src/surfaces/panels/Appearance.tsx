@@ -1,5 +1,5 @@
 import { spaceLook, type ThemeChoice, THEMES, type ThemeId } from '@shared/themes'
-import type { Settings } from '@shared/types'
+import type { Settings, SettingsPatch } from '@shared/types'
 import { PanelLeft, PanelTop } from 'lucide-react'
 import { type CSSProperties, type ReactNode, useId } from 'react'
 import { activeSpace, send, useSnapshot } from '../../store'
@@ -20,7 +20,7 @@ const MODES: { value: Settings['appearance']; label: string }[] = [
   { value: 'auto', label: 'Match system' }
 ]
 
-const update = (patch: Partial<Settings>): void => send({ type: 'settings.update', patch })
+const update = (patch: SettingsPatch): void => send({ type: 'settings.update', patch })
 
 /** How the window looks and where the tabs are. */
 export function Appearance({ settings }: { settings: Settings }) {

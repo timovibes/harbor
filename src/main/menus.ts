@@ -50,6 +50,7 @@ export function popUpPageMenu(c: BrowserController, contents: WebContents, windo
       editItems(contents, params),
       selection !== '' && !isLink ? [searchItem(c, selection, page)] : [],
       !isLink && !params.isEditable && selection === '' && params.mediaType === 'none' ? historyItems(contents) : [],
+      !isLink && !params.isEditable && selection === '' && page && !isPopup ? pageItems(c, page) : [],
       [
         { label: 'View page source', visible: !isPopup && isWebUrl(contents.getURL()), click: () => page && c.run({ type: 'page.source', tabId: page.tabId }) },
         { label: 'Inspect', click: whileOpen(contents, () => contents.inspectElement(params.x, params.y)) }
@@ -146,6 +147,17 @@ function historyItems(contents: WebContents): Item[] {
     { label: 'Reload', click: whileOpen(contents, () => contents.reload()) }
   ]
 }
+
+const pageItems = (c: BrowserController, { tabId, runtime }: Page): Item[] => [
+  {
+    label: runtime.reader === 'on' ? 'Leave reader mode' : 'Reader mode',
+    visible: runtime.reader !== 'none',
+    click: () => c.run({ type: 'page.reader', tabId })
+  },
+  { label: 'Float the video', visible: runtime.hasVideo, click: () => c.run({ type: 'page.float', tabId }) },
+  { label: 'Save a picture of the page', click: () => c.run({ type: 'page.picture', tabId, to: 'file' }) },
+  { label: 'Copy a picture of the page', click: () => c.run({ type: 'page.picture', tabId, to: 'clipboard' }) }
+]
 
 // Passwords
 

@@ -1,4 +1,4 @@
-import type { BookmarkSource, FindResult, HistoryEntry, Id, PinnedNode, Rect, SavedLogin, SavedPermission, Settings, Snapshot, SpaceTheme, TabSection, TopSite, UpdateStatus } from './types'
+import type { BookmarkSource, FindResult, HistoryEntry, Id, PinnedNode, Rect, SavedLogin, SavedPermission, SettingsPatch, Snapshot, SpaceTheme, TabSection, TopSite, UpdateStatus } from './types'
 
 /**
  * Three channels, all typed here:
@@ -100,7 +100,7 @@ export type Command =
   /** Gives keyboard focus back to the active page. */
   | { type: 'focus.page' }
   // misc
-  | { type: 'settings.update'; patch: Partial<Settings> }
+  | { type: 'settings.update'; patch: SettingsPatch }
   | { type: 'permission.answer'; requestId: Id; allow: boolean; remember: boolean }
   /** Forgets a remembered answer, and what open tabs decided from it. */
   | { type: 'permission.forget'; profileId: Id; origin: string; capability: string }
@@ -122,6 +122,14 @@ export type Command =
   | { type: 'history.delete'; url: string }
   /** Adds the bookmarks of another browser to the active space, in folders. */
   | { type: 'bookmarks.import'; sourceId: string }
+  /** Shows the article of a page without anything around it, or the page again. */
+  | { type: 'page.reader'; tabId: Id }
+  /** Puts the video of a page in a small window that floats over the others, or back. */
+  | { type: 'page.float'; tabId: Id }
+  /** Takes a picture of what the page shows now. */
+  | { type: 'page.picture'; tabId: Id; to: 'file' | 'clipboard' }
+  /** Shows the last picture that was saved, in its folder. */
+  | { type: 'page.showPicture' }
   | { type: 'page.devtools'; tabId: Id; view: 'console' | 'pick' | 'phone' }
   /** Opens the source of a page in a tab of its own. */
   | { type: 'page.source'; tabId: Id }

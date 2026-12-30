@@ -120,6 +120,10 @@ export interface TabRuntime {
   start: boolean
   /** How many saved logins there are for the page. */
   logins: number
+  /** Whether the page is an article that can be shown without anything around it, or is shown that way now. */
+  reader: 'none' | 'available' | 'on'
+  /** It has played a video, which can float over other windows. */
+  hasVideo: boolean
 }
 
 export type SearchEngineId = 'duckduckgo' | 'google' | 'bing' | 'brave' | 'startpage'
@@ -144,7 +148,12 @@ export interface Settings {
   askWhereToSave: boolean
   /** Offers to keep the passwords people type. */
   savePasswords: boolean
+  readerSize: 1 | 2 | 3 | 4 | 5
+  readerPaper: 'light' | 'sepia' | 'dark'
 }
+
+/** What the interface may change. The rest follows from what the user does elsewhere. */
+export type SettingsPatch = Partial<Omit<Settings, 'wallpaper' | 'readerSize' | 'readerPaper'>>
 
 export const DEFAULT_SETTINGS: Settings = {
   tabLayout: 'side',
@@ -158,7 +167,9 @@ export const DEFAULT_SETTINGS: Settings = {
   sidebarWidth: 272,
   sidebarHidden: false,
   askWhereToSave: false,
-  savePasswords: true
+  savePasswords: true,
+  readerSize: 3,
+  readerPaper: 'light'
 }
 
 export const SIDEBAR_MIN = 228

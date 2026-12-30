@@ -11,10 +11,14 @@ import { popUpPageMenu } from '../menus'
 import { judgeUrl } from '../security'
 import { plainText } from '../services/plain-text'
 import type { Page, PageHost } from './page'
+import { findArticle, findVideo, followReader, leaveArticle, toggleReader } from './page-tools'
 import { runShortcut } from './shortcuts'
 import { boundedUrl, siteOf, withoutHash } from './sites'
 
 const MAX_TITLE = 500
+/** How long a page needs to act on a click. */
+const CLICK_TIME = 60
+const VIDEO_TIME = 400
 
 /** Turns what happens in the pages of a window into changes to its state. */
 export function pageHost(c: BrowserController): PageHost {
@@ -45,12 +49,15 @@ export function pageHost(c: BrowserController): PageHost {
       })
       recordVisit(c, page, url, before, kind, status)
       page.setLogins(c.passwords.loginsFor(page).length)
-      if (kind === 'in-page') void c.passwords.look(page)
+      if (kind === 'document') return
+      void c.passwords.look(page)
+      void leaveArticle(page)
     },
 
     stopped(page) {
       c.readUrl(page)
       void c.passwords.look(page)
+      void findArticle(page)
     },
 
     titled(page, title) {
@@ -81,11 +88,20 @@ export function pageHost(c: BrowserController): PageHost {
         event.preventDefault()
         return c.closePeek()
       }
+      if (page.runtime.reader === 'on' && input.type === 'keyDown' && input.key === 'Escape' && !input.isComposing) {
+        event.preventDefault()
+        return void toggleReader(c, page)
+      }
       c.noteTyping(input)
       handleKey(c, event, input)
     },
 
-    used: (page) => void c.passwords.used(page),
+    used(page) {
+      void c.passwords.used(page)
+      setTimeout(() => void followReader(c, page), CLICK_TIME)
+    },
+    // The size of a video is known a little after it starts.
+    played: (page) => void setTimeout(() => void findVideo(page), VIDEO_TIME),
     contextMenu: (page, params) => popUpPageMenu(c, page.contents, c.window, params),
     found: (page, result) => c.find.found(page, result),
     fullscreen: (page, on) => c.setPageFullscreen(page, on),

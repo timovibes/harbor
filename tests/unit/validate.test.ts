@@ -3,6 +3,8 @@ import { DEFAULT_SETTINGS } from '@shared/types'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { parseCommand, parseQuery } from '../../src/main/validate'
 
+const { readerSize: _size, readerPaper: _paper, ...CHANGEABLE } = DEFAULT_SETTINGS
+
 const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
 beforeEach(() => warn.mockClear())
 
@@ -29,7 +31,7 @@ const VALID: Command[] = [
   { type: 'peek.promote', as: 'split' },
   { type: 'find.start', query: 'word', forward: false, next: true },
   { type: 'layout.setContentRect', rect: { x: 248.5, y: 8, width: 900, height: 700 }, radius: 12 },
-  { type: 'settings.update', patch: { ...DEFAULT_SETTINGS } },
+  { type: 'settings.update', patch: CHANGEABLE },
   { type: 'settings.update', patch: {} },
   { type: 'permission.answer', requestId: 'r', allow: true, remember: false },
   { type: 'permission.forget', profileId: 'p', origin: 'https://example.com', capability: 'camera' },
@@ -95,6 +97,7 @@ describe('parseCommand', () => {
     ['a rectangle that is not a number', { type: 'layout.setContentRect', rect: { x: NaN, y: 0, width: 1, height: 1 }, radius: 0 }],
     ['a negative width', { type: 'layout.setContentRect', rect: { x: 0, y: 0, width: -1, height: 1 }, radius: 0 }],
     ['an unknown search engine', { type: 'settings.update', patch: { searchEngine: 'elsewhere' } }],
+    ['a picture for somewhere else', { type: 'page.picture', tabId: 'a', to: '/etc/passwd' }],
     ['a number of hours that is not offered', { type: 'settings.update', patch: { archiveAfterHours: 13 } }],
     ['a list of settings', { type: 'settings.update', patch: [] }],
     ['nothing to clear', { type: 'data.clear', what: [], since: 'all' }],

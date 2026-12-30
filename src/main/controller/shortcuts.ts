@@ -85,6 +85,10 @@ function runOnTab(c: BrowserController, command: TabShortcut, tabId: Id): void {
       return c.run({ type: 'tab.zoom', tabId, direction: 'reset' })
     case 'copyUrl':
       return c.run({ type: 'tab.copyUrl', tabId })
+    case 'reader':
+      return c.run({ type: 'page.reader', tabId })
+    case 'savePicture':
+      return c.run({ type: 'page.picture', tabId, to: 'file' })
     case 'print':
       return c.run({ type: 'tab.print', tabId })
     case 'bookmark':

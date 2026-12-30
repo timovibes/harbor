@@ -103,5 +103,16 @@ test('the menu of a page that has closed itself does nothing', async ({ win, ser
       }
     })
   }, id)
-  expect(failures).toEqual(['Select all: fine', 'Back: fine', 'Forward: fine', 'Reload: fine', 'Inspect: fine'])
+  expect(failures).toEqual([
+    'Select all: fine',
+    'Back: fine',
+    'Forward: fine',
+    'Reload: fine',
+    'Reader mode: fine',
+    'Float the video: fine',
+    'Save a picture of the page: fine',
+    'Copy a picture of the page: fine',
+    'View page source: fine',
+    'Inspect: fine'
+  ])
 })

@@ -1,7 +1,7 @@
 import { SEARCH_ENGINES } from '@shared/address'
 import type { Command, CommandOf, CommandType, DropTarget, QueryMap, QueryName } from '@shared/ipc'
 import { isThemeChoice } from '@shared/themes'
-import { SPLIT_LIMIT, type Settings, type SpaceTheme } from '@shared/types'
+import { SPLIT_LIMIT, type SettingsPatch, type SpaceTheme } from '@shared/types'
 
 /**
  * Checks what the interface sends before main acts on it. Each check returns a clean copy holding only the known
@@ -88,7 +88,7 @@ const theme = object<SpaceTheme>({
 /** One emoji can be a long sequence of code points. */
 const icon = text(64)
 
-const settings = object<Partial<Settings>>({
+const settings = object<SettingsPatch>({
   tabLayout: optional(oneOf('side', 'top')),
   theme: optional((value) => (isThemeChoice(value) ? value : INVALID)),
   appearance: optional(oneOf('auto', 'light', 'dark')),
@@ -199,6 +199,10 @@ const COMMANDS: { [T in CommandType]: Shape<Omit<CommandOf<T>, 'type'>> } = {
   'download.clearFinished': {},
   'history.delete': { url },
   'bookmarks.import': { sourceId: text(1000) },
+  'page.reader': { tabId: id },
+  'page.float': { tabId: id },
+  'page.picture': { tabId: id, to: oneOf('file', 'clipboard') },
+  'page.showPicture': {},
   'page.devtools': { tabId: id, view: oneOf('console', 'pick', 'phone') },
   'page.source': { tabId: id },
   'bookmark.toggle': { tabId: id },

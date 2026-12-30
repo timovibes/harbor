@@ -37,6 +37,8 @@ export interface PageHost {
   key(page: Page, event: Event, input: Input): void
   /** The user clicked in the page or pressed Enter, and the page is about to hear of it. */
   used(page: Page): void
+  /** A sound or video has started. */
+  played(page: Page): void
   contextMenu(page: Page, params: ContextMenuParams): void
   found(page: Page, result: Result): void
   fullscreen(page: Page, on: boolean): void
@@ -72,7 +74,9 @@ export class Page {
     blocked: 0,
     error: null,
     start: false,
-    logins: 0
+    logins: 0,
+    reader: 'none',
+    hasVideo: false
   }
   /** False until something has been shown, as in a tab that was only opened to start a download. */
   hasContent = false
@@ -190,6 +194,14 @@ export class Page {
     if (logins !== this.runtime.logins) this.update({ logins })
   }
 
+  setReader(reader: TabRuntime['reader']): void {
+    if (reader !== this.runtime.reader) this.update({ reader })
+  }
+
+  setHasVideo(hasVideo: boolean): void {
+    if (hasVideo !== this.runtime.hasVideo) this.update({ hasVideo })
+  }
+
   countBlocked(): void {
     this.runtime.blocked++
     this.host.changed(this)
@@ -241,7 +253,10 @@ export class Page {
     contents.on('page-favicon-updated', (_event, urls) => setFavicons(urls))
 
     contents.on('audio-state-changed', ({ audible }) => this.update({ audible }))
-    contents.on('media-started-playing', () => this.playing++)
+    contents.on('media-started-playing', () => {
+      this.playing++
+      host.played(this)
+    })
     contents.on('media-paused', () => (this.playing = Math.max(0, this.playing - 1)))
     contents.on('zoom-changed', (_event, direction) => host.zoomRequested(this, direction))
     contents.on('enter-html-full-screen', () => host.fullscreen(this, true))
@@ -291,6 +306,8 @@ export class Page {
     contents.on('did-navigate', (_event, url, status) => {
       this.hasContent ||= url !== 'about:blank'
       this.playing = 0
+      this.setReader('none')
+      this.setHasVideo(false)
       // The error stays up until now, so that trying again does not flash an empty page.
       if (this.runtime.error) this.setError(null)
       this.setStart(url)

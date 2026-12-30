@@ -20,6 +20,8 @@ export type ShortcutCommand =
   | 'zoomReset'
   | 'copyUrl'
   | 'bookmark'
+  | 'reader'
+  | 'savePicture'
   | 'print'
   | 'devtools'
   | 'console'
@@ -80,6 +82,8 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'page.zoomIn', keys: ['Ctrl++'], label: 'Zoom in', group: 'Page', run: { command: 'zoomIn' } },
   { id: 'page.zoomOut', keys: ['Ctrl+-'], label: 'Zoom out', group: 'Page', run: { command: 'zoomOut' } },
   { id: 'page.zoomReset', keys: ['Ctrl+0'], label: 'Reset zoom', group: 'Page', run: { command: 'zoomReset' } },
+  { id: 'page.reader', keys: ['F9'], label: 'Reader mode', group: 'Page', run: { command: 'reader' } },
+  { id: 'page.savePicture', keys: ['Ctrl+Shift+S'], label: 'Save a picture of the page', group: 'Page', run: { command: 'savePicture' } },
   { id: 'page.print', keys: ['Ctrl+P'], label: 'Print', group: 'Page', run: { command: 'print' } },
 
   { id: 'page.devtools', keys: ['Ctrl+Shift+I', 'F12'], label: 'Developer tools', group: 'Developer', run: { command: 'devtools' } },

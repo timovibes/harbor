@@ -15,6 +15,7 @@ import { readBookmarks } from '../services/bookmarks'
 import { sourceOf } from '../security'
 import { showDevTools, toggleDevTools } from './devtools'
 import type { Page } from './page'
+import { floatVideo, showPicture, takePicture, toggleReader } from './page-tools'
 
 type Handlers = { [T in CommandType]: (c: BrowserController, command: CommandOf<T>) => void }
 
@@ -197,6 +198,13 @@ const HANDLERS: Handlers = {
   'download.clearFinished': (c) => c.downloads.clearFinished(),
   'history.delete': (c, { url }) => c.app.services.history.delete(url),
   'bookmarks.import': (c, { sourceId }) => void importFrom(c, sourceId),
+  'page.reader': withPage((page, c) => void toggleReader(c, page)),
+  'page.float': withPage((page, c) => void floatVideo(c, page)),
+  'page.picture': (c, { tabId, to }) => {
+    const page = c.views.get(tabId)
+    if (page) void takePicture(c, page, to)
+  },
+  'page.showPicture': () => showPicture(),
   'page.devtools': (c, { tabId, view }) => {
     const page = c.views.get(tabId)
     if (page) void showDevTools(page.contents, view)
@@ -217,10 +225,11 @@ export function runCommand(c: BrowserController, command: Command): void {
   handle(c, command)
 }
 
-function withPage(action: (page: Page) => void): (c: BrowserController, command: { tabId: Id }) => void {
+
+function withPage(action: (page: Page, c: BrowserController) => void): (c: BrowserController, command: { tabId: Id }) => void {
   return (c, { tabId }) => {
     const page = c.views.get(tabId)
-    if (page) action(page)
+    if (page) action(page, c)
   }
 }
 

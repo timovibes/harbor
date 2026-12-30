@@ -3,7 +3,9 @@ import { type ShortcutCommand, SHORTCUTS } from '@shared/shortcuts'
 import type { Id, Snapshot, Tab } from '@shared/types'
 import { orderedTabs, splitOf, visibleTabs } from '@shared/workspace'
 import {
-  Archive, ArrowLeft, ArrowRight, Bookmark, Columns2, Copy, Download, EyeOff, FileCode, FolderPlus, History, Keyboard, type LucideIcon, LogOut, Maximize, Palette, PanelLeft, Pencil, Pin, Plus, Printer, RotateCcw, Search, Settings, Smartphone, SquareMousePointer, SquareTerminal, Star, Volume2, X, ZoomIn, ZoomOut
+  Archive, ArrowLeft, ArrowRight, Bookmark, BookOpen, Camera, Columns2, Copy, Download, EyeOff, FileCode, FolderPlus, History, Keyboard, type LucideIcon,
+  LogOut, Maximize, Palette, PanelLeft, Pencil, Pin, Plus, Printer, RotateCcw, Search, Settings, Smartphone, SquareMousePointer, SquareTerminal, Star,
+  Volume2, X, ZoomIn, ZoomOut
 } from 'lucide-react'
 import { activeSpace, activeTab, handleUiAction, send } from '../../store'
 import type { RankableAction } from '../ranking'
@@ -47,6 +49,8 @@ const FROM_SHORTCUTS: Record<string, Extra> = {
   'page.zoomIn': { icon: ZoomIn, keywords: 'bigger larger' },
   'page.zoomOut': { icon: ZoomOut, keywords: 'smaller' },
   'page.zoomReset': { icon: Search, keywords: 'size' },
+  'page.reader': { icon: BookOpen, keywords: 'read article clean text' },
+  'page.savePicture': { icon: Camera, keywords: 'screenshot screen capture image' },
   'page.print': { icon: Printer, keywords: 'pdf paper' },
   'page.bookmark': { icon: Bookmark, keywords: 'save star favourite' },
   'page.devtools': { icon: SquareTerminal, keywords: 'inspect console devtools' },
@@ -110,6 +114,10 @@ function commandFor(command: ShortcutCommand, snapshot: Snapshot, tab: Tab | nul
       return { type: 'tab.zoom', tabId, direction: 'reset' }
     case 'copyUrl':
       return { type: 'tab.copyUrl', tabId }
+    case 'reader':
+      return runtime && runtime.reader !== 'none' ? { type: 'page.reader', tabId } : null
+    case 'savePicture':
+      return isPage ? { type: 'page.picture', tabId, to: 'file' } : null
     case 'print':
       return { type: 'tab.print', tabId }
     case 'bookmark':

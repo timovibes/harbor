@@ -1,12 +1,13 @@
 import type { UiAction } from '@shared/ipc'
 import { SHORTCUTS } from '@shared/shortcuts'
 import {
-  Archive, ArrowDownToLine, Bookmark, Ellipsis, History, Keyboard, type LucideIcon, Power, Settings, VenetianMask
+  Archive, ArrowDownToLine, Bookmark, Camera, Ellipsis, History, Keyboard, type LucideIcon, Power, Settings, SquareTerminal, VenetianMask
 } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { type FocusEvent, type KeyboardEvent, useLayoutEffect, useRef } from 'react'
-import { handleUiAction, send } from '../../store'
+import { activeTab, handleUiAction, isStartPage, send } from '../../store'
 import { IconButton } from '../../ui'
+import { useSnap } from '../selectors'
 import { useShell } from '../shellStore'
 import './MainMenu.css'
 
@@ -38,6 +39,7 @@ export function MainMenu() {
 /** Within the sidebar it opens upwards and never covers the page. Under the bar along the top it does: see useOverlay. */
 function Menu({ onEscape }: { onEscape(): void }) {
   const menu = useRef<HTMLDivElement>(null)
+  const pageId = useSnap((s) => (isStartPage(s) ? null : (activeTab(s)?.id ?? null)))
   useLayoutEffect(() => menu.current!.querySelector<HTMLElement>('[role="menuitem"]')!.focus(), [])
 
   const onKeyDown = (event: KeyboardEvent): void => {
@@ -71,6 +73,17 @@ function Menu({ onEscape }: { onEscape(): void }) {
       <PanelItem action="panel.archive" icon={Archive} label="Archive" />
       <hr />
       <Item icon={VenetianMask} label="New private window" run={() => send({ type: 'window.newPrivate' })} />
+      {pageId && (
+        <Item
+          icon={Camera}
+          label="Save a picture"
+          keys={SHORTCUTS.find(({ id }) => id === 'page.savePicture')?.keys[0]}
+          run={() => send({ type: 'page.picture', tabId: pageId, to: 'file' })}
+        />
+      )}
+      {pageId && (
+        <Item icon={SquareTerminal} label="Developer tools" keys="F12" run={() => send({ type: 'tab.devtools', tabId: pageId })} />
+      )}
       <hr />
       <PanelItem action="panel.settings" icon={Settings} label="Settings" />
       <PanelItem action="panel.shortcuts" icon={Keyboard} label="Keyboard shortcuts" />
