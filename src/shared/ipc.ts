@@ -166,7 +166,8 @@ export type UiAction =
   | 'folder.rename'
 
 export type UiEvent =
-  | { type: 'ui'; action: UiAction; targetId?: Id }
+  /** `fromPage` says that the page had the keyboard until now, so it gets it back afterwards. */
+  | { type: 'ui'; action: UiAction; targetId?: Id; fromPage?: boolean }
   | { type: 'toast'; message: string; tone: 'info' | 'success' | 'error'; action?: { label: string; command: Command } }
   | { type: 'find.result'; result: FindResult }
 

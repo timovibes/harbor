@@ -7,6 +7,7 @@ import './styles/base.css'
 import { App } from './shell/App'
 import { reconcile } from './shell/reconcile'
 import { handleUiAction, toast, useSnapshot, useUi } from './store'
+import { noteFromPage } from './ui/pageFocus'
 
 const receive = (next: Snapshot): void =>
   useSnapshot.setState(({ snapshot }) => ({ snapshot: reconcile(snapshot, next) }))
@@ -14,6 +15,7 @@ const receive = (next: Snapshot): void =>
 function handleEvent(event: UiEvent): void {
   switch (event.type) {
     case 'ui':
+      noteFromPage(event.fromPage ?? false)
       return handleUiAction(event)
     case 'toast':
       return toast(event.message, event.tone, event.action)

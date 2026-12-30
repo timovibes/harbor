@@ -73,6 +73,21 @@ test('Escape closes the bar and gives the page its keyboard back', async ({ win,
   expect((await win.tabIds()).size).toBe(1)
 })
 
+test('the page gets its keyboard back on a slow computer too', async ({ win, server }) => {
+  const tab = await win.open(server.url('/plain?title=page'))
+  await win.ui.evaluate(() => {
+    document.querySelector<HTMLElement>('.sidebar button')!.focus()
+    window.addEventListener('focus', () => {
+      const start = performance.now()
+      while (performance.now() - start < 400);
+    })
+  })
+  await win.click(tab.id, '#field')
+  await openBar(win, 'Control+T')
+  await win.press('Escape')
+  await until('the page has the keyboard', async () => (await win.focused()) === tab.url)
+})
+
 test('words that are not an address become a search', async ({ win, server }) => {
   const tab = await win.open(server.url('/plain?title=page'))
   await win.click(tab.id, '#field')

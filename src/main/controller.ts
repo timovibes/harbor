@@ -519,6 +519,7 @@ export class BrowserController {
   }
 
   askUi(action: UiAction, targetId?: Id): void {
+    const fromPage = !this.ui.webContents.isFocused()
     // The sidebar can come and go while someone types in the page.
     if (action !== 'sidebar.toggle') {
       // The interface cannot be seen, or drawn at all, under a page that fills the window.
@@ -528,7 +529,7 @@ export class BrowserController {
       }
       this.focusUi()
     }
-    this.emit({ type: 'ui', action, targetId })
+    this.emit({ type: 'ui', action, targetId, fromPage })
   }
 
   toast(
