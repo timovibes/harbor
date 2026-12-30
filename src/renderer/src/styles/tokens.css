@@ -2,16 +2,23 @@
 :root {
   --r-row: 11px;
   --r-card: 14px;
-  /* The web page. Matches PANE_RADIUS. */
-  --r-page: 16px;
+  /* The web page has --r-page, which the window sets from PANE_RADIUS. */
   --r-pop: 22px;
   --r-bar: 24px;
+  --r-menu: 18px;
+  --r-tile: 20px;
+  --r-field: 13px;
+  --r-control: 12px;
+  --r-small: 9px;
   /* Between the window's edge, the glass bar and the page. */
   --gap: 12px;
   --top-bar: 98px;
   /* Above the page, unless the bar along the top is there. */
   --title-bar: 36px;
   --font: 'Inter Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Ubuntu Sans Mono', 'Cascadia Code', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+  --font-serif: 'Iowan Old Style', Palatino, 'Palatino Linotype', P052, Georgia, 'Noto Serif', serif;
+  --font-round: Nunito, 'SF Pro Rounded', 'Ubuntu Sans', 'Inter Variable', system-ui, sans-serif;
   --ease-out: cubic-bezier(0.22, 0.8, 0.3, 1);
   --ease-spring: linear(
     0, 0.028 2.4%, 0.11 5.2%, 0.44 13.2%, 0.68 19.4%, 0.86 25.8%, 0.97 32%, 1.03 38.8%, 1.045 46%, 1.03 56%,

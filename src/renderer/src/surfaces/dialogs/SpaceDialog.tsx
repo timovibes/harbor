@@ -1,4 +1,4 @@
-import { spaceLook } from '@shared/themes'
+import { chooseColours, colourChoice, spaceLook } from '@shared/themes'
 import type { Settings, Space, SpaceTheme, WorkspaceState } from '@shared/types'
 import { type FormEvent, useState } from 'react'
 import { send } from '../../store'
@@ -32,7 +32,7 @@ export function SpaceDialog({ space, workspace, settings }: SpaceDialogProps) {
   const [icon, setIcon] = useState(space?.icon ?? EMOJI[spaces.length % EMOJI.length]!)
   const [theme, setTheme] = useState<SpaceTheme>(space?.theme ?? (() => freshTheme(spaces)))
   const [profile, setProfile] = useState(activeProfile ?? profiles[0]?.id ?? NEW_PROFILE)
-  const [ownColours, setOwnColours] = useState(settings.theme === 'spaces')
+  const [ownColours, setOwnColours] = useState(colourChoice(settings) === 'spaces')
   const [deleting, setDeleting] = useState(false)
   const trimmed = name.trim()
   const title = space ? 'Edit space' : 'New space'
@@ -40,7 +40,9 @@ export function SpaceDialog({ space, workspace, settings }: SpaceDialogProps) {
   const save = (event: FormEvent): void => {
     event.preventDefault()
     if (!trimmed) return
-    if (ownColours && settings.theme !== 'spaces') send({ type: 'settings.update', patch: { theme: 'spaces' } })
+    if (ownColours && colourChoice(settings) !== 'spaces') {
+      send({ type: 'settings.update', patch: chooseColours(settings.style, 'spaces') })
+    }
     if (space) send({ type: 'space.update', spaceId: space.id, patch: { name: trimmed, icon, theme } })
     else {
       const target = profile === NEW_PROFILE ? { newProfileName: trimmed } : { profileId: profile }
@@ -79,8 +81,9 @@ export function SpaceDialog({ space, workspace, settings }: SpaceDialogProps) {
                 theme={ownColours ? theme : spaceLook(theme, settings)}
                 name={trimmed || 'New space'}
                 icon={icon}
+                style={settings.style}
               />
-              {settings.theme !== 'spaces' && (
+              {colourChoice(settings) !== 'spaces' && (
                 <div className="own-colours">
                   Give every space its own colours
                   <Switch label="Give every space its own colours" checked={ownColours} onChange={setOwnColours} />

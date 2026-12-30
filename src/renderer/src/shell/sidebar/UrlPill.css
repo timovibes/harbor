@@ -5,14 +5,15 @@
   height: 40px;
   padding-right: 5px;
   overflow: hidden;
-  border-radius: 13px;
+  border-radius: var(--r-field);
   background: var(--field);
+  box-shadow: var(--shadow-field);
   color: var(--ink-2);
   -webkit-app-region: no-drag;
 }
 
 .url-pill:hover {
-  box-shadow: inset 0 0 0 1px var(--line);
+  background: var(--paper);
 }
 
 .url-open {
@@ -77,7 +78,7 @@
   gap: 4px;
   height: 22px;
   padding: 0 5px;
-  border-radius: 6px;
+  border-radius: min(6px, var(--r-small));
   color: var(--ink-3);
   font-size: 12px;
   font-variant-numeric: tabular-nums;

@@ -107,7 +107,7 @@
 .space-preview-side {
   padding: 6px;
   background: var(--glass);
-  border-radius: 10px;
+  border-radius: min(10px, var(--r-card));
   box-shadow: var(--rim);
 }
 
@@ -138,7 +138,7 @@
   display: block;
   height: 14px;
   background: var(--row-hover);
-  border-radius: 5px;
+  border-radius: min(5px, var(--r-small));
 }
 
 .space-preview i[data-active] {
@@ -148,7 +148,7 @@
 .space-preview-page {
   padding: 16px;
   background: var(--surface);
-  border-radius: 8px;
+  border-radius: min(8px, var(--r-card));
 }
 
 .space-preview-page b {
@@ -245,11 +245,11 @@
 }
 
 .segmented label:first-of-type span {
-  border-radius: 12px 0 0 12px;
+  border-radius: var(--r-control) 0 0 var(--r-control);
 }
 
 .segmented label:last-of-type span {
-  border-radius: 0 12px 12px 0;
+  border-radius: 0 var(--r-control) var(--r-control) 0;
 }
 
 .segmented input:checked + span {

@@ -1,16 +1,17 @@
+import { colourChoice } from '@shared/themes'
 import type { SpaceTheme } from '@shared/types'
 import { motion, useTransform } from 'motion/react'
 import type { CSSProperties } from 'react'
 import { Waves } from '../../ui'
 import { useLook, useSnap } from '../selectors'
 import { spacePosition } from './position'
-import './SpaceColours.css'
 import { useSpaceRange } from './useSpaceRange'
+import './SpaceColours.css'
 
 /** The wallpaper. When spaces have colours of their own, it cross-fades into that of the next one during a swipe. */
 export function SpaceColours() {
   const spaces = useSnap((s) => s.workspace.spaces)
-  const isShared = useSnap((s) => s.private || s.settings.theme !== 'spaces')
+  const isShared = useSnap((s) => s.private || colourChoice(s.settings) !== 'spaces')
   const [first, last] = useSpaceRange()
   return (
     <div className="space-colours">

@@ -1,6 +1,6 @@
 import { SEARCH_ENGINES } from '@shared/address'
 import type { Command, CommandOf, CommandType, DropTarget, QueryMap, QueryName } from '@shared/ipc'
-import { isThemeChoice } from '@shared/themes'
+import { isAccentChoice, isStyle, isThemeChoice } from '@shared/themes'
 import { SPLIT_LIMIT, type SettingsPatch, type SpaceTheme } from '@shared/types'
 
 /**
@@ -102,6 +102,8 @@ const settings = object<SettingsPatch>({
   askWhereToSave: optional(flag),
   savePasswords: optional(flag),
   startup: optional(oneOf('continue', 'fresh')),
+  style: optional((value) => (isStyle(value) ? value : INVALID)),
+  accent: optional((value) => (isAccentChoice(value) ? value : INVALID)),
 })
 
 const DROP_TARGETS: { [S in DropTarget['section']]: Check<Extract<DropTarget, { section: S }>> } = {

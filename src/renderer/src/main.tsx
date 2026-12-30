@@ -8,6 +8,11 @@ import { App } from './shell/App'
 import { reconcile } from './shell/reconcile'
 import { handleUiAction, toast, useSnapshot, useUi } from './store'
 import { noteFromPage } from './ui/pageFocus'
+// After every component, because these restyle them.
+import './styles/looks/plain.css'
+import './styles/looks/studio.css'
+import './styles/looks/paper.css'
+import './styles/looks/blocks.css'
 
 const receive = (next: Snapshot): void =>
   useSnapshot.setState(({ snapshot }) => ({ snapshot: reconcile(snapshot, next) }))

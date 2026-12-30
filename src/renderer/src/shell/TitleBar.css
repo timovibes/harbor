@@ -27,7 +27,7 @@
   height: 26px;
   padding: 0 14px;
   overflow: hidden;
-  border-radius: 9px;
+  border-radius: var(--r-small);
   color: var(--ink-2);
   font-size: 13px;
   text-overflow: ellipsis;

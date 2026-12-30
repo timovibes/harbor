@@ -11,5 +11,9 @@ export function useDocumentTheme(): void {
     for (const [name, value] of Object.entries(vars)) root.style.setProperty(name, value)
     root.style.colorScheme = dark ? 'dark' : 'light'
     root.toggleAttribute('data-dark', dark)
+    // A style can have colours that the next one does not know.
+    return () => {
+      for (const name of Object.keys(vars)) root.style.removeProperty(name)
+    }
   }, [vars, dark])
 }

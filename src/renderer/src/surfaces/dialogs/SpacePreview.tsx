@@ -1,11 +1,12 @@
+import type { StyleId } from '@shared/themes'
 import type { CSSProperties } from 'react'
 import { type Look, themeVars, useDark, Waves } from '../../ui'
 
 /** A tiny window in the space's colours. */
-export function SpacePreview({ theme, name, icon }: { theme: Look; name: string; icon: string }) {
+export function SpacePreview({ theme, name, icon, style }: { theme: Look; name: string; icon: string; style: StyleId }) {
   const dark = useDark(theme)
   return (
-    <div className="space-preview" style={themeVars(theme, dark) as CSSProperties} aria-hidden>
+    <div className="space-preview" style={themeVars(theme, dark, style) as CSSProperties} aria-hidden>
       <Waves />
       <div className="space-preview-side">
         <div className="space-preview-name">

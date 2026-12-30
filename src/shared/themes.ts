@@ -32,10 +32,44 @@ export type ThemeChoice = ThemeId | 'spaces'
 export const isThemeChoice = (value: unknown): value is ThemeChoice =>
   value === 'spaces' || (typeof value === 'string' && Object.hasOwn(THEMES, value))
 
+/** How everything is shaped and lettered. The first two take all their colours from the theme, the others only an accent. */
+export const STYLES = {
+  glass: { name: 'Glass', isPlain: false },
+  calm: { name: 'Calm', isPlain: false },
+  studio: { name: 'Studio', isPlain: true },
+  paper: { name: 'Paper', isPlain: true },
+  blocks: { name: 'Blocks', isPlain: true }
+} satisfies Record<string, { name: string; isPlain: boolean }>
+
+export type StyleId = keyof typeof STYLES
+
+export const isStyle = (value: unknown): value is StyleId => typeof value === 'string' && Object.hasOwn(STYLES, value)
+
+/** What gives a plain style its accent: the colour it was drawn with, or that of a theme. */
+export type AccentChoice = ThemeChoice | 'own'
+
+export const isAccentChoice = (value: unknown): value is AccentChoice => value === 'own' || isThemeChoice(value)
+
+interface Colours {
+  style: StyleId
+  theme: ThemeChoice
+  accent: AccentChoice
+}
+
+/** Themes and accents are kept apart, so trying a plain style does not lose the theme of the others. */
+export const colourChoice = ({ style, theme, accent }: Colours): AccentChoice => (STYLES[style].isPlain ? accent : theme)
+
+export const chooseColours = (style: StyleId, choice: AccentChoice): Partial<Pick<Colours, 'theme' | 'accent'>> => {
+  if (STYLES[style].isPlain) return { accent: choice }
+  return choice === 'own' ? {} : { theme: choice }
+}
+
 /** The appearance a space is drawn with under these settings. */
 export function spaceLook(
   space: SpaceTheme,
-  { theme, appearance }: { theme: ThemeChoice; appearance: SpaceTheme['mode'] }
-): SpaceTheme & { waves?: Theme['waves'] } {
-  return theme === 'spaces' ? space : { ...THEMES[theme], mode: appearance }
+  { appearance, ...colours }: Colours & { appearance: SpaceTheme['mode'] }
+): SpaceTheme & { waves?: Theme['waves']; isOwn?: boolean } {
+  const choice = colourChoice(colours)
+  if (choice === 'spaces') return space
+  return choice === 'own' ? { ...THEMES.glass, mode: appearance, isOwn: true } : { ...THEMES[choice], mode: appearance }
 }

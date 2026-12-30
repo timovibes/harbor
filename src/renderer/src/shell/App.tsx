@@ -3,9 +3,9 @@ import type { CSSProperties } from 'react'
 import { useSnapshot, useUi } from '../store'
 import { ContentPages, FindBar, PasswordBar, PermissionBar, Surfaces } from '../surfaces'
 import { SignInDialog } from '../surfaces/dialogs/SignInDialog'
-import './App.css'
 import { Backdrop } from './Backdrop'
 import { ContentFrame } from './content/ContentFrame'
+import { PANE_RADIUS } from './content/paneRadius'
 import { DragLayer } from './drag/DragLayer'
 import { useDrag } from './drag/dragStore'
 import { showsOnlyStart, useSnap } from './selectors'
@@ -17,6 +17,7 @@ import { TopBar } from './top/TopBar'
 import { useDocumentTheme } from './useDocumentTheme'
 import { useOverlay } from './useOverlay'
 import { useReturnFocus } from './useReturnFocus'
+import './App.css'
 
 export function App() {
   const ready = useSnapshot((s) => s.snapshot !== null)
@@ -33,6 +34,7 @@ function Window() {
   const hidden = useSnap((s) => s.settings.sidebarHidden)
   const tabs = useSnap((s) => s.settings.tabLayout)
   const isBare = useSnap(showsOnlyStart)
+  const style = useSnap((s) => s.settings.style)
   const peeking = useUi((s) => s.sidebarPeek)
   const dragging = useDrag((s) => s.item !== null)
 
@@ -41,11 +43,12 @@ function Window() {
       <div
         className="window"
         data-tabs={tabs}
+        data-style={style}
         data-bare={isBare || undefined}
         data-sidebar={hidden ? (peeking ? 'peek' : 'hidden') : 'docked'}
         data-resizing={draftWidth !== null || undefined}
         data-dragging={dragging || undefined}
-        style={{ '--sidebar': `${draftWidth ?? savedWidth}px` } as CSSProperties}
+        style={{ '--sidebar': `${draftWidth ?? savedWidth}px`, '--r-page': `${PANE_RADIUS[style]}px` } as CSSProperties}
       >
         <Backdrop />
         {tabs === 'top' ? <TopBar /> : <Sidebar />}

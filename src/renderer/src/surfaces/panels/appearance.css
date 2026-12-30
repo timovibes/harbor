@@ -33,6 +33,7 @@
   margin: 0;
   padding: 14px 0 16px;
   border: 0;
+  border-bottom: 1px solid var(--line);
 }
 
 .themes legend {
@@ -48,8 +49,14 @@
   text-align: center;
 }
 
+/* Over the whole tile, so a click anywhere on it lands on the real button. */
 .theme-tile input {
   position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
   opacity: 0;
 }
 
@@ -69,9 +76,180 @@
   position: absolute;
   inset: 6px auto 6px 6px;
   width: 26%;
-  border-radius: 7px;
+  border-radius: min(7px, var(--r-card));
   background: var(--glass);
   box-shadow: var(--rim);
+}
+
+/* In the flat styles the colours only differ in what stands out. */
+.theme-sample u {
+  display: none;
+}
+
+.window:not([data-style='glass']) .theme-sample {
+  background: var(--bg-a);
+  box-shadow: var(--rim);
+}
+
+.window:not([data-style='glass']) .theme-sample u {
+  position: absolute;
+  inset: 12px 12px auto calc(26% + 16px);
+  display: block;
+  height: 12px;
+  border-radius: min(6px, var(--r-card));
+  background: var(--loud, var(--accent));
+}
+
+/* Each style, drawn in itself. */
+
+.style-sample {
+  --sample-font: 'Inter Variable', sans-serif;
+  position: relative;
+  display: grid;
+  grid-template-columns: 34% 1fr;
+  height: 74px;
+  container-type: size;
+  margin-bottom: 6px;
+  padding: 6px;
+  gap: 6px;
+  overflow: hidden;
+  border-radius: var(--r-card);
+  background: var(--bg-a);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+  isolation: isolate;
+}
+
+.style-sample .waves {
+  z-index: -1;
+}
+
+.style-sample i {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 5px;
+  border-radius: 7px;
+  background: var(--sheen, none), var(--glass);
+  box-shadow: var(--rim);
+}
+
+.style-sample u {
+  height: 8px;
+  border-radius: 3px;
+  background: var(--row-hover);
+}
+
+.style-sample u:first-child {
+  background: var(--paper);
+}
+
+.style-sample b {
+  align-self: center;
+  font: 600 19px/1 var(--sample-font);
+  letter-spacing: -0.04em;
+}
+
+.style-sample[data-sample='calm'] u:first-child {
+  background: var(--accent);
+}
+
+.style-sample:is([data-sample='studio'], [data-sample='paper']) {
+  padding: 0;
+  gap: 0;
+}
+
+.style-sample:is([data-sample='studio'], [data-sample='paper']) i {
+  gap: 0;
+  padding: 10px 0 0;
+  border-radius: 0;
+  box-shadow: 1px 0 0 var(--line);
+}
+
+.style-sample:is([data-sample='studio'], [data-sample='paper']) u {
+  height: 13px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+}
+
+.style-sample[data-sample='studio'] {
+  --sample-font: var(--font-mono);
+}
+
+.style-sample[data-sample='studio'] u:first-child {
+  background: var(--loud);
+}
+
+.style-sample[data-sample='studio'] b {
+  color: var(--headline);
+  font-weight: 700;
+}
+
+.style-sample[data-sample='paper'] {
+  --sample-font: var(--font-serif);
+}
+
+.style-sample[data-sample='paper'] i {
+  margin-left: 6px;
+  box-shadow: 1px 0 0 var(--rule);
+}
+
+.style-sample[data-sample='paper'] u:first-child {
+  border-bottom-color: var(--accent);
+}
+
+.style-sample[data-sample='paper'] b {
+  font-weight: 400;
+}
+
+.style-sample[data-sample='blocks'] {
+  --sample-font: var(--font-round);
+}
+
+.style-sample[data-sample='blocks'] i {
+  border-radius: 11px;
+  box-shadow: none;
+}
+
+.style-sample[data-sample='blocks'] u {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--pill);
+}
+
+.style-sample[data-sample='blocks'] u:first-child {
+  background: var(--current);
+}
+
+.style-sample[data-sample='blocks'] b {
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--stage);
+  font-weight: 800;
+}
+
+.style-sample b {
+  text-align: center;
+}
+
+.photo-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.photo-choice img {
+  width: 58px;
+  height: 36px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.appearance-row:last-child {
+  border-bottom: 0;
 }
 
 .theme-tile:has(:checked) {
@@ -79,12 +257,12 @@
   font-weight: 600;
 }
 
-.theme-tile :checked + .theme-sample {
+.theme-tile :checked + :is(.theme-sample, .style-sample) {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
-.theme-tile :focus-visible + .theme-sample {
+.theme-tile :focus-visible + :is(.theme-sample, .style-sample) {
   outline: 3px solid var(--ink);
   outline-offset: 2px;
 }

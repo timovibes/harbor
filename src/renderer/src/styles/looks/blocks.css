@@ -1,0 +1,272 @@
+/* Blocks: everything is a big, round, brightly coloured piece. */
+.window[data-style='blocks'] {
+  --font: var(--font-round);
+  --r-row: 19px;
+  --r-card: 20px;
+  --r-pop: 28px;
+  --r-bar: 28px;
+  --r-menu: 24px;
+  --r-tile: 24px;
+  --r-field: 20px;
+  --r-control: 18px;
+  --r-small: 12px;
+  --title-bar: 40px;
+  --top-bar: 104px;
+  font-weight: 600;
+
+  :is(.tab-list, .space-page, .folder) {
+    gap: 6px;
+  }
+
+  .url-pill {
+    height: 42px;
+    font-weight: 700;
+  }
+
+  .top-row .url-pill {
+    height: 40px;
+  }
+
+  .url-pill:hover {
+    background: var(--field);
+    box-shadow: inset 0 0 0 2px var(--ink);
+  }
+
+  :is(.tab-row, .folder-header, .new-tab) {
+    font-weight: 700;
+  }
+
+  .tab-row {
+    background: var(--pill);
+  }
+
+  .tab-row:hover {
+    background: color-mix(in oklab, var(--pill), var(--ink) 9%);
+  }
+
+  .split-row {
+    background: var(--pill);
+  }
+
+  .split-segment {
+    border-radius: 16px;
+  }
+
+  :is(.tab-row, .new-tab, .split-segment, .favorite)[data-current] {
+    --ink: var(--current-ink);
+    --ink-2: var(--current-ink);
+    --ink-3: var(--current-ink);
+    --row-hover: color-mix(in oklab, var(--current-ink) 14%, transparent);
+    --row-active: color-mix(in oklab, var(--current-ink) 22%, transparent);
+    background: var(--current);
+    color: var(--current-ink);
+    font-weight: 700;
+  }
+
+  .favorite {
+    background: var(--pill);
+    box-shadow: none;
+  }
+
+  .strip .favorite,
+  .strip .new-tab:not([data-current]) {
+    background: var(--pill);
+  }
+
+  .today-label {
+    font-weight: 800;
+    font-size: 13px;
+  }
+
+  .space-header h2 {
+    font-weight: 800;
+  }
+
+  .today-label button {
+    color: var(--ink-2);
+    font-weight: 700;
+  }
+
+  .space-icon span {
+    width: 11px;
+    height: 11px;
+    border-radius: 6px;
+  }
+
+  .space-icon[aria-current] span {
+    width: 26px;
+    background: var(--ink);
+  }
+
+  /* What opens */
+
+  :is(h1, .setting-title, .panel-empty-title, .settings-group h2) {
+    font-weight: 800;
+  }
+
+  .button,
+  .select select,
+  .segmented span {
+    font-weight: 700;
+  }
+
+  .button-primary {
+    background: var(--loud);
+    color: var(--loud-ink);
+  }
+
+  .menu button {
+    font-weight: 700;
+  }
+
+  .switch,
+  .switch::after {
+    border-radius: 11px;
+  }
+
+  .bar-row[aria-selected='true'] {
+    background: var(--current);
+    color: var(--current-ink);
+  }
+
+  .bar-row[aria-selected='true'] :is(.bar-row-icon, .bar-row-detail, .bar-row-hint) {
+    color: inherit;
+  }
+
+  /* Start page: a block of its own. */
+
+  &:not([data-photo]) .content-pane[data-start] {
+    background: var(--stage);
+  }
+
+  .start-clock b {
+    font-size: clamp(72px, 17vh, 132px);
+    font-weight: 800;
+    letter-spacing: -0.05em;
+  }
+
+  .start-clock span {
+    font-weight: 700;
+  }
+
+  .start-page h1 {
+    letter-spacing: -0.02em;
+  }
+
+  .start-search {
+    height: 64px;
+    padding: 0 9px 0 26px;
+    border-radius: 32px;
+  }
+
+  .start-search > .glass {
+    background: var(--field);
+  }
+
+  .start-search:has(> input:focus-visible) {
+    box-shadow: 0 0 0 3px var(--ink);
+  }
+
+  .start-search .command-bar-input {
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .start-search > .start-search-go {
+    order: 1;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--loud);
+    color: var(--loud-ink);
+    transition: scale 320ms var(--ease-spring);
+  }
+
+  .start-search > .start-search-go:hover {
+    scale: 1.08;
+  }
+
+  .start-site {
+    width: 96px;
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+
+  .start-tile {
+    width: 72px;
+    height: 72px;
+    color: var(--tile-ink);
+  }
+
+  .start-tile > .glass {
+    background: var(--tile-1);
+    box-shadow: none;
+  }
+
+  .start-site:nth-child(4n + 2) .start-tile > .glass {
+    background: var(--tile-2);
+  }
+
+  .start-site:nth-child(4n + 3) .start-tile > .glass {
+    background: var(--tile-3);
+  }
+
+  .start-site:nth-child(4n) .start-tile > .glass {
+    background: var(--tile-4);
+  }
+
+  .start-site:hover .start-tile {
+    translate: 0 -5px;
+    rotate: -4deg;
+  }
+
+  /* On a plate, because the colours of a site can be those of its block. */
+  .start-tile > :not(.glass) {
+    box-sizing: content-box;
+    padding: 9px;
+    border-radius: 50%;
+    background-color: oklch(1 0 0);
+    scale: 0.92;
+  }
+
+  .start-tile > .favicon-letter {
+    color: var(--tile-ink);
+    font-weight: 800;
+    background-color: oklch(1 0 0) !important;
+  }
+
+  .start-card > .glass {
+    background: var(--tile);
+    box-shadow: none;
+  }
+
+  .start-card b {
+    font-size: 14.5px;
+    font-weight: 800;
+  }
+
+  @media (width < 1000px), (height < 680px) {
+    .start-search {
+      height: 56px;
+    }
+
+    .start-search > .start-search-go {
+      width: 40px;
+      height: 40px;
+    }
+
+    .start-tile {
+      width: 60px;
+      height: 60px;
+    }
+
+    .start-tile > :not(.glass) {
+      scale: 0.76;
+    }
+
+    .start-site {
+      width: 88px;
+    }
+  }
+}

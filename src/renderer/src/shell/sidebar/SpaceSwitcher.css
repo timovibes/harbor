@@ -19,7 +19,7 @@
   place-items: center;
   height: 28px;
   padding: 0 5px;
-  border-radius: 9px;
+  border-radius: var(--r-small);
   -webkit-app-region: no-drag;
 }
 

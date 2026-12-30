@@ -1,0 +1,88 @@
+/* What Studio, Paper and Blocks have in common: no glass, so nothing is see-through and nothing is blurred. */
+.window:is([data-style='studio'], [data-style='paper'], [data-style='blocks']) {
+  --pop: var(--surface);
+  font-family: var(--font);
+
+  :is(.command-bar, .dialog, .toast, .menu, .command-bar-results) {
+    backdrop-filter: none;
+  }
+
+  .start-search .command-bar-results {
+    background: var(--surface);
+  }
+
+  .select ::picker(select) {
+    background: var(--surface-2);
+    backdrop-filter: none;
+    font-family: var(--font);
+  }
+
+  /* Tabs count from the first pinned one. The numbers are decoration: a row is read out by its title. */
+  :is(.space-page, .strip-tabs) {
+    counter-reset: tab;
+  }
+
+  .tab-list .tab-row {
+    counter-increment: tab;
+  }
+
+  .row-ghost {
+    counter-increment: none;
+  }
+}
+
+/* The bar meets the page at a line, and both reach the edges of the window. */
+.window:is([data-style='studio'], [data-style='paper']) {
+  --r-row: 0px;
+  --r-card: 0px;
+  --r-pop: 0px;
+  --r-bar: 0px;
+  --r-menu: 0px;
+  --r-tile: 0px;
+  --r-field: 0px;
+  --r-control: 0px;
+  --r-small: 0px;
+  --gap: 0px;
+  --top-bar: 88px;
+
+  .top-bar {
+    border-bottom: 1px solid var(--edge-line);
+  }
+
+  .sidebar {
+    border-right: 1px solid var(--edge-line);
+  }
+
+  :is(.tab-list, .space-page, .folder, .strip, .strip-tabs, .strip .tab-list) {
+    gap: 0;
+  }
+
+  .space-track {
+    mask-image: none;
+  }
+
+  .space-page {
+    scrollbar-gutter: auto;
+  }
+
+  .space-page::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  .drop-line::before {
+    border-radius: 0;
+  }
+
+  :is(.favorites-empty, .drop-here) {
+    border-width: 1px;
+  }
+
+  .theme-tile :checked + :is(.theme-sample, .style-sample) {
+    outline-offset: 3px;
+  }
+
+  /* Bars above the page. */
+  :is(.find-bar, .permission-bar) {
+    border-bottom: 1px solid var(--line);
+  }
+}

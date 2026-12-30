@@ -51,13 +51,15 @@ const PRIVATE: Look = { hueA: 285, hueB: 265, intensity: 0.12, mode: 'dark' }
 export function useLook(own: SpaceTheme): { vars: Record<string, string>; dark: boolean } {
   const isPrivate = useSnap((s) => s.private)
   const theme = useSnap((s) => s.settings.theme)
+  const accent = useSnap((s) => s.settings.accent)
+  const style = useSnap((s) => s.settings.style)
   const appearance = useSnap((s) => s.settings.appearance)
   const look = useMemo(
-    () => (isPrivate ? PRIVATE : spaceLook(own, { theme, appearance })),
-    [isPrivate, own, theme, appearance]
+    () => (isPrivate ? PRIVATE : spaceLook(own, { style, theme, accent, appearance })),
+    [isPrivate, own, style, theme, accent, appearance]
   )
   const dark = useDark(look)
-  return useMemo(() => ({ vars: themeVars(look, dark), dark }), [look, dark])
+  return useMemo(() => ({ vars: themeVars(look, dark, style), dark }), [look, dark, style])
 }
 
 /** No web page is on screen, so everything lies on the wallpaper. */

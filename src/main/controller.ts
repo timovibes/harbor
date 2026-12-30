@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { CHANNEL, type Command, type UiAction, type UiEvent } from '@shared/ipc'
+import { colourChoice } from '@shared/themes'
 import type { Id, PermissionRequest, Settings, SignInRequest, Snapshot, Tab, WorkspaceState } from '@shared/types'
 import {
   activateTab, addTab, addToSplit, createWorkspace, splitOf, startFresh, updateTab, visibleTabs, type Ctx, type TabPatch
@@ -665,7 +666,8 @@ const firstAddress = (url: string, source?: AdoptedSource): string =>
   source?.contents.opener ? 'about:blank' : boundedUrl(url)
 
 /** Whether the window opens dark. Only a guess when every space has its own colours: they are drawn a moment later. */
-function isDark({ theme, appearance }: Settings, isPrivate: boolean): boolean {
+function isDark(settings: Settings, isPrivate: boolean): boolean {
   if (isPrivate) return true
-  return theme === 'spaces' || appearance === 'auto' ? nativeTheme.shouldUseDarkColors : appearance === 'dark'
+  const { appearance } = settings
+  return colourChoice(settings) === 'spaces' || appearance === 'auto' ? nativeTheme.shouldUseDarkColors : appearance === 'dark'
 }

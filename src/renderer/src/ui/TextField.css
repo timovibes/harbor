@@ -14,7 +14,7 @@
   height: 38px;
   padding: 0 11px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-control);
   background: var(--field);
   transition: border-color 120ms;
 }

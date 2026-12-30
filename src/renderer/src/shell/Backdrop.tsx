@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import './Backdrop.css'
 import { PANE_RADIUS } from './content/paneRadius'
 import { usePanes } from './content/usePanes'
+import { useSnap } from './selectors'
 import { SpaceColours } from './spaces/SpaceColours'
 import { useCoversPages } from './useOverlay'
 
@@ -11,6 +12,7 @@ const SETTLE_MS = 200
 /** The window's sheet of colour, with a hole wherever a web page is, so the page shows when the UI is above it. */
 export function Backdrop() {
   const panes = usePanes()
+  const radius = PANE_RADIUS[useSnap((s) => s.settings.style)]
   const settled = useSettled(panes)
   const covering = useCoversPages()
   // The views follow a moving layout a frame late. While they are on top anyway, colour in the gap beats a hole.
@@ -18,7 +20,7 @@ export function Backdrop() {
   return (
     <div
       className="backdrop"
-      style={{ clipPath: holes.length ? cutOut(holes.map((pane) => pane.rect)) : undefined }}
+      style={{ clipPath: holes.length ? cutOut(holes.map((pane) => pane.rect), radius) : undefined }}
       aria-hidden
     >
       <SpaceColours />
@@ -37,9 +39,9 @@ function useSettled(value: unknown): boolean {
 }
 
 /** A clip path covering everything except the given rounded rectangles. */
-function cutOut(rects: Rect[]): string {
+function cutOut(rects: Rect[], radius: number): string {
   const everything = 'M0 0H100000V100000H0Z'
-  return `path(evenodd, "${everything}${rects.map((rect) => roundedRect(rect, PANE_RADIUS)).join('')}")`
+  return `path(evenodd, "${everything}${rects.map((rect) => roundedRect(rect, radius)).join('')}")`
 }
 
 function roundedRect({ x, y, width, height }: Rect, radius: number): string {

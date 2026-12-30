@@ -1,5 +1,5 @@
 import { SEARCH_ENGINES } from '@shared/address'
-import { isThemeChoice } from '@shared/themes'
+import { isAccentChoice, isStyle, isThemeChoice } from '@shared/themes'
 import { DEFAULT_SETTINGS, SIDEBAR_MAX, SIDEBAR_MIN, type Settings } from '@shared/types'
 
 const ARCHIVE_HOURS: ReadonlyArray<Settings['archiveAfterHours']> = [0, 12, 24, 168]
@@ -46,6 +46,8 @@ export function sanitizeSettings(raw: unknown): Settings {
     askWhereToSave: flag('askWhereToSave'),
     savePasswords: flag('savePasswords'),
     startup: input.startup === 'fresh' ? 'fresh' : DEFAULT_SETTINGS.startup,
+    style: isStyle(input.style) ? input.style : DEFAULT_SETTINGS.style,
+    accent: isAccentChoice(input.accent) ? input.accent : DEFAULT_SETTINGS.accent,
     readerSize: READER_SIZES.find((size) => size === input.readerSize) ?? DEFAULT_SETTINGS.readerSize,
     readerPaper: READER_PAPERS.find((paper) => paper === input.readerPaper) ?? DEFAULT_SETTINGS.readerPaper
   }

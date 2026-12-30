@@ -3,7 +3,7 @@
  * the renderer receives read-only snapshots and sends Commands (see ipc.ts).
  */
 
-import type { ThemeChoice } from './themes'
+import type { AccentChoice, StyleId, ThemeChoice } from './themes'
 
 export type Id = string
 
@@ -150,6 +150,9 @@ export interface Settings {
   savePasswords: boolean
   /** What the window opens with: the tabs of last time, or the start page. */
   startup: 'continue' | 'fresh'
+  style: StyleId
+  /** The colour of what stands out in the styles that have a look of their own. */
+  accent: AccentChoice
   readerSize: 1 | 2 | 3 | 4 | 5
   readerPaper: 'light' | 'sepia' | 'dark'
 }
@@ -171,6 +174,8 @@ export const DEFAULT_SETTINGS: Settings = {
   askWhereToSave: false,
   savePasswords: true,
   startup: 'continue',
+  style: 'glass',
+  accent: 'own',
   readerSize: 3,
   readerPaper: 'light'
 }

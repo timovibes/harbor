@@ -1,4 +1,14 @@
-import { spaceLook, type ThemeChoice, THEMES, type ThemeId } from '@shared/themes'
+import {
+  type AccentChoice,
+  chooseColours,
+  colourChoice,
+  spaceLook,
+  type StyleId,
+  STYLES,
+  type ThemeChoice,
+  THEMES,
+  type ThemeId
+} from '@shared/themes'
 import type { Settings, SettingsPatch } from '@shared/types'
 import { PanelLeft, PanelTop } from 'lucide-react'
 import { type CSSProperties, type ReactNode, useId } from 'react'
@@ -24,22 +34,29 @@ const update = (patch: SettingsPatch): void => send({ type: 'settings.update', p
 
 /** How the window looks and where the tabs are. */
 export function Appearance({ settings }: { settings: Settings }) {
-  const { tabLayout, theme, appearance } = settings
+  const { tabLayout, appearance, style } = settings
+  const { isPlain } = STYLES[style]
   return (
     <>
       <div className="appearance-row">
         <div className="setting-title">Tabs</div>
         <Segments label="Where the tabs are" value={tabLayout} options={LAYOUTS} onChange={(value) => update({ tabLayout: value })} />
       </div>
-      {theme !== 'spaces' && (
+      <fieldset className="themes styles">
+        <legend className="setting-title">Style</legend>
+        {(Object.keys(STYLES) as StyleId[]).map((id) => (
+          <StyleTile key={id} id={id} settings={settings} />
+        ))}
+      </fieldset>
+      {colourChoice(settings) !== 'spaces' && (
         <div className="appearance-row">
           <div className="setting-title">Light or dark</div>
           <Segments label="Light or dark" value={appearance} options={MODES} onChange={(value) => update({ appearance: value })} />
         </div>
       )}
       <fieldset className="themes">
-        <legend className="setting-title">Theme</legend>
-        {CHOICES.map((choice) => (
+        <legend className="setting-title">{isPlain ? 'Accent colour' : 'Theme'}</legend>
+        {(isPlain ? ['own' as const, ...CHOICES] : CHOICES).map((choice) => (
           <ThemeTile key={choice} choice={choice} settings={settings} />
         ))}
       </fieldset>
@@ -47,23 +64,51 @@ export function Appearance({ settings }: { settings: Settings }) {
   )
 }
 
-function ThemeTile({ choice, settings }: { choice: ThemeChoice; settings: Settings }) {
+/** A tiny window: the bar with its tabs, and the start page. */
+function StyleTile({ id, settings }: { id: StyleId; settings: Settings }) {
   const own = useSnapshot(({ snapshot }) => activeSpace(snapshot!).theme)
-  const look = spaceLook(own, { ...settings, theme: choice })
-  const vars = themeVars(look, useDark(look))
+  const look = spaceLook(own, { ...settings, style: id })
+  const vars = themeVars(look, useDark(look), id)
+  return (
+    <label className="theme-tile">
+      <input type="radio" name="style" checked={settings.style === id} onChange={() => update({ style: id })} />
+      <span className="style-sample" data-sample={id} style={vars as CSSProperties} aria-hidden>
+        {id === 'glass' && <Waves />}
+        <i>
+          <u />
+          <u />
+          <u />
+        </i>
+        <b>9:41</b>
+      </span>
+      {STYLES[id].name}
+    </label>
+  )
+}
+
+const nameOf = (choice: AccentChoice): string => {
+  if (choice === 'own') return 'Original'
+  return choice === 'spaces' ? 'Per space' : THEMES[choice].name
+}
+
+function ThemeTile({ choice, settings }: { choice: AccentChoice; settings: Settings }) {
+  const own = useSnapshot(({ snapshot }) => activeSpace(snapshot!).theme)
+  const look = spaceLook(own, { ...settings, ...chooseColours(settings.style, choice) })
+  const vars = themeVars(look, useDark(look), settings.style)
   return (
     <label className="theme-tile" title={choice === 'spaces' ? 'Every space has colours of its own' : undefined}>
       <input
         type="radio"
         name="theme"
-        checked={settings.theme === choice}
-        onChange={() => update({ theme: choice })}
+        checked={colourChoice(settings) === choice}
+        onChange={() => update(chooseColours(settings.style, choice))}
       />
       <span className="theme-sample" style={vars as CSSProperties} aria-hidden>
         <Waves />
         <i />
+        <u />
       </span>
-      {choice === 'spaces' ? 'Per space' : THEMES[choice].name}
+      {nameOf(choice)}
     </label>
   )
 }
