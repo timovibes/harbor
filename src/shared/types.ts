@@ -153,6 +153,9 @@ export interface Settings {
   style: StyleId
   /** The colour of what stands out in the styles that have a look of their own. */
   accent: AccentChoice
+  showClock: boolean
+  /** The name of the user's own photo behind the window. Only main sets it. */
+  wallpaper: string | null
   readerSize: 1 | 2 | 3 | 4 | 5
   readerPaper: 'light' | 'sepia' | 'dark'
 }
@@ -176,6 +179,8 @@ export const DEFAULT_SETTINGS: Settings = {
   startup: 'continue',
   style: 'glass',
   accent: 'own',
+  showClock: true,
+  wallpaper: null,
   readerSize: 3,
   readerPaper: 'light'
 }

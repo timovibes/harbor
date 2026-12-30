@@ -104,6 +104,7 @@ const settings = object<SettingsPatch>({
   startup: optional(oneOf('continue', 'fresh')),
   style: optional((value) => (isStyle(value) ? value : INVALID)),
   accent: optional((value) => (isAccentChoice(value) ? value : INVALID)),
+  showClock: optional(flag)
 })
 
 const DROP_TARGETS: { [S in DropTarget['section']]: Check<Extract<DropTarget, { section: S }>> } = {
@@ -210,6 +211,8 @@ const COMMANDS: { [T in CommandType]: Shape<Omit<CommandOf<T>, 'type'>> } = {
   'page.source': { tabId: id },
   'bookmark.toggle': { tabId: id },
   'bookmark.delete': { bookmarkId: id },
+  'wallpaper.choose': {},
+  'wallpaper.remove': {},
   'data.clear': { what: list(oneOf('history', 'cookies', 'cache'), 3, 1), since: oneOf('hour', 'day', 'all') }
 }
 

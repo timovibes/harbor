@@ -62,5 +62,11 @@ export function useLook(own: SpaceTheme): { vars: Record<string, string>; dark: 
   return useMemo(() => ({ vars: themeVars(look, dark, style), dark }), [look, dark, style])
 }
 
+/** The user's own photo is behind everything. A private window does without. */
+export const showsPhoto = (s: Snapshot): boolean => !s.private && s.settings.wallpaper !== null
+
+/** How much the bars blur what is behind them: waves are calm enough to be seen through clear glass, a photo is not. */
+export const useBarFrost = (): number => (useSnap(showsPhoto) ? 12 : 2.5)
+
 /** No web page is on screen, so everything lies on the wallpaper. */
 export const showsOnlyStart = (s: Snapshot): boolean => isStartPage(s) && currentSplit(s) === null

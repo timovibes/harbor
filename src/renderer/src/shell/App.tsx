@@ -8,7 +8,7 @@ import { ContentFrame } from './content/ContentFrame'
 import { PANE_RADIUS } from './content/paneRadius'
 import { DragLayer } from './drag/DragLayer'
 import { useDrag } from './drag/dragStore'
-import { showsOnlyStart, useSnap } from './selectors'
+import { showsOnlyStart, showsPhoto, useSnap } from './selectors'
 import { useShell } from './shellStore'
 import { Sidebar } from './sidebar/Sidebar'
 import { useFollowActiveSpace } from './spaces/useFollowActiveSpace'
@@ -35,6 +35,7 @@ function Window() {
   const tabs = useSnap((s) => s.settings.tabLayout)
   const isBare = useSnap(showsOnlyStart)
   const style = useSnap((s) => s.settings.style)
+  const hasPhoto = useSnap(showsPhoto)
   const peeking = useUi((s) => s.sidebarPeek)
   const dragging = useDrag((s) => s.item !== null)
 
@@ -45,6 +46,7 @@ function Window() {
         data-tabs={tabs}
         data-style={style}
         data-bare={isBare || undefined}
+        data-photo={hasPhoto || undefined}
         data-sidebar={hidden ? (peeking ? 'peek' : 'hidden') : 'docked'}
         data-resizing={draftWidth !== null || undefined}
         data-dragging={dragging || undefined}

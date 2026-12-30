@@ -175,8 +175,24 @@ function SearchBar({ editing = false, inPage = false, emptyTabId = null, snapsho
 
   return (
     <div className={inPage ? 'start-search' : 'command-bar'} data-open={hasList || undefined}>
-      {inPage && <Glass frost={9} />}
-      {inPage && <Search className="start-search-icon" size={22} aria-hidden />}
+      {inPage && <Glass frost={2} />}
+      {inPage && (
+        // The keyboard does this with Enter, so it is not a stop for the Tab key.
+        <button
+          type="button"
+          className="start-search-go"
+          aria-label="Go"
+          tabIndex={-1}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={(event) => {
+            const row = rows[selected]
+            if (row) open(row, modeFor(event))
+            else ref.current?.focus()
+          }}
+        >
+          <Search size={22} aria-hidden />
+        </button>
+      )}
       <input
         ref={ref}
         className="command-bar-input"

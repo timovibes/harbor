@@ -8,11 +8,12 @@ import {
   dissolveSplit, importBookmarks, moveFolder, moveSpace, moveTab, orderedTabs, removeFromSplit, removeTab, renameFolder, resizeSplit,
   restoreArchived, setSection, setSplitDirection, splitOf, toggleFolder, updateSpace, updateTab
 } from '@shared/workspace'
-import { app, clipboard } from 'electron'
+import { app, clipboard, dialog } from 'electron'
 import type { BrowserController } from '../controller'
 import { popUpFolderMenu, popUpLoginMenu, popUpSpaceMenu, popUpTabMenu } from '../menus'
 import { readBookmarks } from '../services/bookmarks'
 import { sourceOf } from '../security'
+import { dropWallpapers, keepWallpaper, WALLPAPER_EXTENSIONS } from '../services/wallpaper'
 import { showDevTools, toggleDevTools } from './devtools'
 import type { Page } from './page'
 import { floatVideo, showPicture, takePicture, toggleReader } from './page-tools'
@@ -217,6 +218,11 @@ const HANDLERS: Handlers = {
   'bookmark.delete': (c, { bookmarkId }) => {
     if (!c.app.services.bookmarks.delete(bookmarkId)) c.toast('Could not remove the bookmark', 'error')
   },
+  'wallpaper.choose': (c) => void chooseWallpaper(c),
+  'wallpaper.remove': (c) => {
+    c.app.settings.update({ wallpaper: null })
+    void dropWallpapers(c.app.wallpapers, null)
+  },
   'data.clear': (c, command) => void clearData(c, command)
 }
 
@@ -277,6 +283,26 @@ function toggleBookmark(c: BrowserController, tabId: Id): void {
   const isDone = known ? bookmarks.delete(known.id) : bookmarks.add(tab.url, tab.customTitle || tab.title || tab.url)
   if (!isDone) c.toast('Could not change your bookmarks', 'error')
   else c.toast(known ? 'Bookmark removed' : 'Bookmark saved', 'success')
+}
+
+async function chooseWallpaper(c: BrowserController): Promise<void> {
+  const { filePaths } = await dialog.showOpenDialog(c.window, {
+    title: 'Choose a photo',
+    defaultPath: app.getPath('pictures'),
+    filters: [{ name: 'Photos', extensions: WALLPAPER_EXTENSIONS }],
+    properties: ['openFile']
+  })
+  const [file] = filePaths
+  if (!file) return
+  try {
+    const wallpaper = await keepWallpaper(c.app.wallpapers, file)
+    if (!wallpaper) return c.toast('Choose a JPEG, PNG or WebP photo of at most 60 MB', 'error')
+    c.app.settings.update({ wallpaper })
+    await dropWallpapers(c.app.wallpapers, wallpaper)
+  } catch (error) {
+    console.error('Could not use a photo:', error)
+    c.toast('Harbor could not use that photo', 'error')
+  }
 }
 
 /** How long a copied password stays on the clipboard. */

@@ -28,6 +28,67 @@
   text-align: center;
 }
 
+/* Clock */
+
+.start-clock {
+  display: block;
+  margin-bottom: 18px;
+  text-align: center;
+}
+
+.start-clock b {
+  display: block;
+  font-size: 104px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+
+.start-clock span {
+  display: block;
+  margin-top: 8px;
+  color: var(--ink-2);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* The time is the headline then. */
+.start-clock + h1 {
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+
+/* Text can lie on any part of a photo, so all of it gets the strongest colour. */
+.start-page[data-photo] {
+  --ink-2: var(--ink);
+}
+
+/* Everything rises into place, one thing after the other. */
+
+.start-page > * {
+  animation: start-in 520ms var(--ease-out) backwards;
+}
+
+.start-page > :nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.start-page > :nth-child(3) {
+  animation-delay: 80ms;
+}
+
+.start-page > :nth-child(n + 4) {
+  animation-delay: 120ms;
+}
+
+@keyframes start-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
 /* Search */
 
 .start-search {
@@ -40,7 +101,7 @@
   height: 60px;
   margin-top: 30px;
   padding: 0 16px 0 20px;
-  border-radius: 20px;
+  border-radius: var(--r-tile);
   isolation: isolate;
 }
 
@@ -57,7 +118,10 @@
   box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--accent) 70%, transparent);
 }
 
-.start-search-icon {
+.start-search-go {
+  display: grid;
+  flex: none;
+  place-items: center;
   color: var(--ink-2);
 }
 
@@ -120,24 +184,24 @@
   width: 64px;
   height: 64px;
   margin: 0 auto 8px;
-  border-radius: 20px;
+  border-radius: var(--r-tile);
   color: var(--ink);
   isolation: isolate;
-  transition: translate 200ms var(--ease-out);
+  transition: translate 420ms var(--ease-spring);
 }
 
 .start-page :is(.start-tile, .start-card) > .glass {
-  background: var(--tile);
+  background: var(--sheen, none), var(--tile);
   box-shadow: var(--shadow-tile);
   transition: background-color 120ms;
 }
 
 .start-site:hover .start-tile {
-  translate: 0 -2px;
+  translate: 0 -4px;
 }
 
 .start-page :is(.start-site:hover .start-tile, .start-card:hover) > .glass {
-  background: var(--paper);
+  background: var(--sheen, none), var(--paper);
 }
 
 .start-name {
@@ -178,7 +242,7 @@
   min-width: 0;
   max-width: 380px;
   padding: 16px;
-  border-radius: 18px;
+  border-radius: var(--r-menu);
   isolation: isolate;
   text-align: left;
 }
@@ -220,10 +284,27 @@
     font-size: 30px;
   }
 
+  .start-clock {
+    margin-bottom: 10px;
+  }
+
+  .start-clock b {
+    font-size: 68px;
+  }
+
+  .start-clock span {
+    margin-top: 4px;
+    font-size: 14px;
+  }
+
+  .start-clock + h1 {
+    font-size: 19px;
+  }
+
   .start-search {
     height: 52px;
     margin-top: 20px;
-    border-radius: 18px;
+    border-radius: min(18px, var(--r-tile));
   }
 
   .start-search .command-bar-input {
@@ -243,7 +324,7 @@
     width: 52px;
     height: 52px;
     margin-bottom: 6px;
-    border-radius: 16px;
+    border-radius: min(16px, var(--r-tile));
   }
 
   .start-recent {
@@ -256,6 +337,6 @@
 
   .start-card {
     padding: 12px 14px;
-    border-radius: 16px;
+    border-radius: min(16px, var(--r-menu));
   }
 }

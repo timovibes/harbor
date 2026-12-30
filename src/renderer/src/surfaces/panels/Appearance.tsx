@@ -13,7 +13,7 @@ import type { Settings, SettingsPatch } from '@shared/types'
 import { PanelLeft, PanelTop } from 'lucide-react'
 import { type CSSProperties, type ReactNode, useId } from 'react'
 import { activeSpace, send, useSnapshot } from '../../store'
-import { themeVars, useDark, Waves } from '../../ui'
+import { Button, Switch, themeVars, useDark, Waves } from '../../ui'
 import '../dialogs/space-dialog.css'
 import './appearance.css'
 
@@ -34,7 +34,7 @@ const update = (patch: SettingsPatch): void => send({ type: 'settings.update', p
 
 /** How the window looks and where the tabs are. */
 export function Appearance({ settings }: { settings: Settings }) {
-  const { tabLayout, appearance, style } = settings
+  const { tabLayout, appearance, style, wallpaper } = settings
   const { isPlain } = STYLES[style]
   return (
     <>
@@ -60,6 +60,21 @@ export function Appearance({ settings }: { settings: Settings }) {
           <ThemeTile key={choice} choice={choice} settings={settings} />
         ))}
       </fieldset>
+      <div className="appearance-row">
+        <div>
+          <div className="setting-title">Your own photo</div>
+          <div className="setting-note">Behind the window, in place of the {style === 'glass' ? 'waves' : 'plain colour'}. It never leaves this computer.</div>
+        </div>
+        <div className="photo-choice">
+          {wallpaper && <img src={`/wallpaper/${wallpaper}`} alt="" />}
+          {wallpaper && <Button onClick={() => send({ type: 'wallpaper.remove' })}>Remove</Button>}
+          <Button onClick={() => send({ type: 'wallpaper.choose' })}>{wallpaper ? 'Change' : 'Choose a photo'}</Button>
+        </div>
+      </div>
+      <div className="appearance-row">
+        <div className="setting-title">Clock on the start page</div>
+        <Switch label="Clock on the start page" checked={settings.showClock} onChange={(showClock) => update({ showClock })} />
+      </div>
     </>
   )
 }

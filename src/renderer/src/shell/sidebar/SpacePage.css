@@ -28,6 +28,14 @@
   flex: none;
 }
 
+.space-page > .row-ghost {
+  position: absolute;
+  right: 6px;
+  left: 14px;
+  width: auto;
+  pointer-events: none;
+}
+
 .tab-list {
   display: flex;
   flex-direction: column;

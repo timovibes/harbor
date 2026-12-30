@@ -11,6 +11,11 @@
   --pop: color-mix(in oklab, var(--surface) 80%, transparent);
 }
 
+/* Anything can be in a photo, so the glass over it is denser. */
+.window[data-photo] {
+  --glass: var(--glass-photo);
+}
+
 /* A drag region swallows pointer events, so there are none while something is being dragged. */
 .window[data-dragging] * {
   -webkit-app-region: no-drag !important;

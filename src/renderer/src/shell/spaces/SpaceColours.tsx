@@ -2,17 +2,28 @@ import { colourChoice } from '@shared/themes'
 import type { SpaceTheme } from '@shared/types'
 import { motion, useTransform } from 'motion/react'
 import type { CSSProperties } from 'react'
+import { activeSpace } from '../../store'
 import { Waves } from '../../ui'
 import { useLook, useSnap } from '../selectors'
 import { spacePosition } from './position'
-import { useSpaceRange } from './useSpaceRange'
 import './SpaceColours.css'
+import { useSpaceRange } from './useSpaceRange'
+import { Wallpaper } from './Wallpaper'
 
-/** The wallpaper. When spaces have colours of their own, it cross-fades into that of the next one during a swipe. */
+/** The wallpaper: the user's own photo, or waves. When spaces have colours of their own, it cross-fades into that of the next one during a swipe. */
 export function SpaceColours() {
   const spaces = useSnap((s) => s.workspace.spaces)
   const isShared = useSnap((s) => s.private || colourChoice(s.settings) !== 'spaces')
+  const wallpaper = useSnap((s) => (s.private ? null : s.settings.wallpaper))
+  const { dark } = useLook(useSnap((s) => activeSpace(s).theme))
   const [first, last] = useSpaceRange()
+  if (wallpaper) {
+    return (
+      <div className="space-colours">
+        <Wallpaper name={wallpaper} dark={dark} />
+      </div>
+    )
+  }
   return (
     <div className="space-colours">
       {isShared ? (

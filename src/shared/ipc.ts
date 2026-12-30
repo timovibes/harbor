@@ -136,6 +136,8 @@ export type Command =
   /** Puts a star on a page, or takes it away. */
   | { type: 'bookmark.toggle'; tabId: Id }
   | { type: 'bookmark.delete'; bookmarkId: Id }
+  | { type: 'wallpaper.choose' }
+  | { type: 'wallpaper.remove' }
   | { type: 'data.clear'; what: Array<'history' | 'cookies' | 'cache'>; since: 'hour' | 'day' | 'all' }
 
 export type CommandType = Command['type']

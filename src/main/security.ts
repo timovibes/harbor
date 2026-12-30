@@ -1,12 +1,14 @@
-import { extname, resolve, sep } from 'node:path'
+import { extname, join, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { app, net, protocol, type Event, type IpcMainEvent, type IpcMainInvokeEvent, type Session, type WebContents, type WebPreferences } from 'electron'
 import { isWebUrl } from '@shared/address'
+import { isWallpaper } from './services/wallpaper'
 import { STAND_IN_SCHEME } from './services/stand-ins'
 
 /** Harbor's own interface. Only the UI session can load it, so a web page can neither open nor read it. */
 const UI_SCHEME = 'harbor'
 export const UI_URL = `${UI_SCHEME}://ui/`
+const WALLPAPER_URL = `${UI_URL}wallpaper/`
 
 const UI_CSP = [
   "default-src 'none'",
@@ -27,6 +29,8 @@ const CONTENT_TYPES: Record<string, string> = {
   '.json': 'application/json',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
   '.woff2': 'font/woff2'
 }
 
@@ -38,10 +42,10 @@ export function registerSchemes(): void {
   ])
 }
 
-/** Serves the built interface from `root`, and nothing outside it. */
-export function serveUi(session: Session, root: string): void {
+/** Serves the built interface from `root` and the user's photo from `wallpapers`, and nothing outside them. */
+export function serveUi(session: Session, root: string, wallpapers: string): void {
   session.protocol.handle(UI_SCHEME, async (request) => {
-    const file = uiFile(root, request.url)
+    const file = wallpaperFile(wallpapers, request.url) ?? uiFile(root, request.url)
     if (!file) return new Response(null, { status: 404 })
     try {
       const { body } = await net.fetch(pathToFileURL(file).href)
@@ -56,6 +60,11 @@ export function serveUi(session: Session, root: string): void {
       return new Response(null, { status: 404 })
     }
   })
+}
+
+function wallpaperFile(folder: string, requestUrl: string): string | null {
+  const name = requestUrl.startsWith(WALLPAPER_URL) ? requestUrl.slice(WALLPAPER_URL.length) : null
+  return isWallpaper(name) ? join(folder, name) : null
 }
 
 function uiFile(root: string, requestUrl: string): string | null {

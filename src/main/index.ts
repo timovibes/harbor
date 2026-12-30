@@ -36,6 +36,7 @@ class Harbor implements AppContext {
   readonly settings: SettingsStore
   readonly sessions: Sessions
   readonly ui: AppContext['ui']
+  readonly wallpapers = join(app.getPath('userData'), 'wallpaper')
   private readonly controllers = new Set<BrowserController>()
   private isQuitting = false
   private isAsking = false
@@ -75,7 +76,7 @@ class Harbor implements AppContext {
       session: session.fromPartition('harbor-ui'),
       preload: join(import.meta.dirname, '../preload/index.cjs')
     }
-    serveUi(this.ui.session, resolve(import.meta.dirname, '../renderer'))
+    serveUi(this.ui.session, resolve(import.meta.dirname, '../renderer'), this.wallpapers)
     setTimeout(() => void this.announceUpdate(), FIRST_UPDATE_CHECK).unref()
     setInterval(() => void this.announceUpdate(), UPDATE_CHECK_INTERVAL).unref()
   }

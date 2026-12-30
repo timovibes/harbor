@@ -3,7 +3,7 @@ import { DEFAULT_SETTINGS } from '@shared/types'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { parseCommand, parseQuery } from '../../src/main/validate'
 
-const { readerSize: _size, readerPaper: _paper, ...CHANGEABLE } = DEFAULT_SETTINGS
+const { wallpaper: _wallpaper, readerSize: _size, readerPaper: _paper, ...CHANGEABLE } = DEFAULT_SETTINGS
 
 const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
 beforeEach(() => warn.mockClear())

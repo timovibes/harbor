@@ -1,6 +1,7 @@
 import { SEARCH_ENGINES } from '@shared/address'
 import { isAccentChoice, isStyle, isThemeChoice } from '@shared/themes'
 import { DEFAULT_SETTINGS, SIDEBAR_MAX, SIDEBAR_MIN, type Settings } from '@shared/types'
+import { isWallpaper } from './wallpaper'
 
 const ARCHIVE_HOURS: ReadonlyArray<Settings['archiveAfterHours']> = [0, 12, 24, 168]
 const APPEARANCES: ReadonlyArray<Settings['appearance']> = ['dark', 'light', 'auto']
@@ -48,6 +49,8 @@ export function sanitizeSettings(raw: unknown): Settings {
     startup: input.startup === 'fresh' ? 'fresh' : DEFAULT_SETTINGS.startup,
     style: isStyle(input.style) ? input.style : DEFAULT_SETTINGS.style,
     accent: isAccentChoice(input.accent) ? input.accent : DEFAULT_SETTINGS.accent,
+    showClock: flag('showClock'),
+    wallpaper: isWallpaper(input.wallpaper) ? input.wallpaper : DEFAULT_SETTINGS.wallpaper,
     readerSize: READER_SIZES.find((size) => size === input.readerSize) ?? DEFAULT_SETTINGS.readerSize,
     readerPaper: READER_PAPERS.find((paper) => paper === input.readerPaper) ?? DEFAULT_SETTINGS.readerPaper
   }

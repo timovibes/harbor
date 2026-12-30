@@ -1,4 +1,5 @@
-import { displayUrl, hostOf, searchQueryOf } from '@shared/address'
+import { displayUrl, hostOf, isSearchHost, searchQueryOf } from '@shared/address'
+import { STYLES } from '@shared/themes'
 import type { HistoryEntry, Id, Snapshot, TopSite } from '@shared/types'
 import { type MouseEvent, type ReactNode, useEffect, useMemo, useState } from 'react'
 import { activeSpace, send } from '../../store'
@@ -6,10 +7,13 @@ import { Favicon, Glass } from '../../ui'
 import { StartSearch } from '../command-bar/CommandBar'
 import { siteName } from '../format'
 import { useKnownIcons } from '../useKnownIcons'
+import { Clock, useMinute } from './Clock'
 import { type StarterSite, STARTER_SITES } from './starter-sites'
 import './start-page.css'
 
+/** What fits in a row, or in two rows of four for the styles with larger pieces. */
 const SITES = 7
+const PLAIN_SITES = 8
 const RECENT = 3
 
 /**
@@ -18,9 +22,12 @@ const RECENT = 3
  */
 export function StartPage({ snapshot, tabId }: { snapshot: Snapshot; tabId: Id | null }) {
   const isActive = activeSpace(snapshot).activeTabId === tabId
+  const { showClock, wallpaper } = snapshot.settings
+  const hour = useMinute().getHours()
   return (
-    <div className="start-page" data-active={isActive || undefined}>
-      <h1>{snapshot.private ? 'Private window' : greeting(new Date().getHours())}</h1>
+    <div className="start-page" data-active={isActive || undefined} data-photo={(!snapshot.private && wallpaper !== null) || undefined}>
+      {showClock && <Clock />}
+      <h1>{snapshot.private ? 'Private window' : greeting(hour)}</h1>
       <p className="start-question">
         {snapshot.private ? 'This window keeps no history, and forgets its logins when it closes.' : 'What are you looking for?'}
       </p>
@@ -41,7 +48,7 @@ function Suggestions({ snapshot, tabId }: { snapshot: Snapshot; tabId: Id | null
   useEffect(() => {
     let stale = false
     const { query } = window.harbor
-    Promise.all([query('sites.top', { limit: SITES * 2 }), query('history.search', { query: '', limit: 60 })]).then(
+    Promise.all([query('sites.top', { limit: PLAIN_SITES * 2 }), query('history.search', { query: '', limit: 60 })]).then(
       ([sites, entries]) => {
         if (stale) return
         setTop(sites)
@@ -80,9 +87,11 @@ function Suggestions({ snapshot, tabId }: { snapshot: Snapshot; tabId: Id | null
         </SiteTile>
       )),
     ...top
-      .filter(({ url }) => isNew(url))
-      .map(({ url, title }) => (
-        <SiteTile key={url} name={siteLabel(url, title)} open={link(url, tabId)}>
+      .filter(({ url }) => isDestination(url) && isNew(url))
+      .map(({ url, title }) => ({ url, name: siteLabel(url, title) }))
+      .filter(({ name }, i, all) => all.findIndex((other) => other.name === name) === i)
+      .map(({ url, name }) => (
+        <SiteTile key={url} name={name} open={link(url, tabId)}>
           <Favicon src={icons.get(hostOf(url)) ?? null} url={url} size={30} />
         </SiteTile>
       )),
@@ -96,7 +105,7 @@ function Suggestions({ snapshot, tabId }: { snapshot: Snapshot; tabId: Id | null
   return (
     <>
       <nav className="start-sites" aria-label="Your sites">
-        {tiles.slice(0, SITES)}
+        {tiles.slice(0, STYLES[snapshot.settings.style].isPlain ? PLAIN_SITES : SITES)}
       </nav>
       {recent.length > 0 && (
         <section className="start-recent" aria-labelledby="start-recent">
@@ -104,7 +113,7 @@ function Suggestions({ snapshot, tabId }: { snapshot: Snapshot; tabId: Id | null
           <div>
             {recent.map(({ url, title }) => (
               <button key={url} type="button" className="start-card" title={title} {...link(url, tabId)}>
-                <Glass frost={9} />
+                <Glass frost={2} />
                 <Favicon src={icons.get(hostOf(url)) ?? null} url={url} size={28} />
                 <span>
                   <b dir="auto">{title}</b>
@@ -131,9 +140,17 @@ function lastPages(history: HistoryEntry[]): HistoryEntry[] {
   return pages.slice(0, RECENT)
 }
 
+/** Searching is what the box above is for, and a sign-in page is only ever on the way to somewhere. */
+function isDestination(url: string): boolean {
+  const { host } = new URL(url)
+  return !isSearchHost(host) && !/^(accounts?|login|signin|auth|sso|id)\./.test(host)
+}
+
 /** What people call a site: "Wikipedia" for en.wikipedia.org. Its front page's title when that is short, or the domain. */
 function siteLabel(url: string, title = ''): string {
   const site = siteName(url)
+  // Your own servers: only the port tells them apart.
+  if (/^(localhost|[\d.]+|\[.*\])(:\d+)?$/.test(site)) return title && title.length <= 14 ? title : site
   const name = domainName(site)
   // Gmail is the only starter that shares its domain with other well-known sites.
   const starter = STARTER_SITES.find(
@@ -176,7 +193,7 @@ function SiteTile({ name, open, children }: { name: string; open: Link; children
   return (
     <button type="button" className="start-site" title={name} {...open}>
       <span className="start-tile">
-        <Glass frost={6} />
+        <Glass frost={0.8} />
         {children}
       </span>
       <span className="start-name">{name}</span>

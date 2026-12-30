@@ -25,6 +25,8 @@ export interface AppContext {
   settings: SettingsStore
   sessions: Sessions
   ui: { url: string; session: Session; preload: string }
+  /** The folder with the user's own photo for the wallpaper. */
+  wallpapers: string
   openPrivateWindow(): void
   /** Asks first when downloads would end with the window. */
   mayClose(controller: BrowserController): boolean
