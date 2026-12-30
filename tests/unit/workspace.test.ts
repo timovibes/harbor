@@ -5,7 +5,7 @@ import {
   activateSpace, activateTab, addTab, addToSplit, autoArchive, checkInvariants, clearToday, closeTab, createFolder,
   createSpace, createWorkspace, deleteFolder, deleteSpace, dissolveSplit, importBookmarks, moveFolder, moveSpace, moveTab, nextActive,
   orderedTabs, removeFromSplit, removeTab, renameFolder, resizeSplit, restoreArchived, sanitizeWorkspace, setSection,
-  setSplitDirection, splitOf, toggleFolder, updateSpace, updateTab, visibleTabs, type Ctx, type NewTab
+  setSplitDirection, splitOf, startFresh, toggleFolder, updateSpace, updateTab, visibleTabs, type Ctx, type NewTab
 } from '@shared/workspace'
 
 const theme: SpaceTheme = { hueA: 10, hueB: 50, intensity: 0.4, mode: 'auto' }
@@ -453,6 +453,21 @@ describe('archive', () => {
     expect(b.s.archive).toHaveLength(ARCHIVE_LIMIT)
     expect(b.s.archive[0]!.title).toBe('new')
     expect(b.s.archive.at(-1)!.id).toBe(`old${ARCHIVE_LIMIT - 2}`)
+  })
+})
+
+describe('startFresh', () => {
+  it("archives today's tabs of every space and shows none, but keeps pinned tabs", () => {
+    const b = new Bench()
+    const today = b.open('today')
+    b.open('elsewhere', { spaceId: b.space('Work') })
+    const pinned = b.open('pinned', { section: 'pinned' })
+    b.s = startFresh(b.s, b.ctx)
+    expect(b.s.spaces.every(({ activeTabId, today }) => activeTabId === null && today.length === 0)).toBe(true)
+    expect(b.s.tabs[today]).toBeUndefined()
+    expect(b.s.tabs[pinned]).toBeDefined()
+    expect(b.s.archive.map(({ title }) => title).sort()).toEqual(['elsewhere', 'today'])
+    expect(startFresh(b.s, b.ctx)).toBe(b.s)
   })
 })
 

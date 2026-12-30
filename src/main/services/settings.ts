@@ -45,6 +45,7 @@ export function sanitizeSettings(raw: unknown): Settings {
     sidebarHidden: flag('sidebarHidden'),
     askWhereToSave: flag('askWhereToSave'),
     savePasswords: flag('savePasswords'),
+    startup: input.startup === 'fresh' ? 'fresh' : DEFAULT_SETTINGS.startup,
     readerSize: READER_SIZES.find((size) => size === input.readerSize) ?? DEFAULT_SETTINGS.readerSize,
     readerPaper: READER_PAPERS.find((paper) => paper === input.readerPaper) ?? DEFAULT_SETTINGS.readerPaper
   }

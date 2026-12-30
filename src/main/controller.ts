@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { CHANNEL, type Command, type UiAction, type UiEvent } from '@shared/ipc'
 import type { Id, PermissionRequest, Settings, SignInRequest, Snapshot, Tab, WorkspaceState } from '@shared/types'
 import {
-  activateTab, addTab, addToSplit, createWorkspace, splitOf, updateTab, visibleTabs, type Ctx, type TabPatch
+  activateTab, addTab, addToSplit, createWorkspace, splitOf, startFresh, updateTab, visibleTabs, type Ctx, type TabPatch
 } from '@shared/workspace'
 import { BaseWindow, type Input, nativeTheme, type Referrer, type Session, WebContentsView, type WebContents } from 'electron'
 import { runCommand } from './controller/commands'
@@ -85,7 +85,7 @@ export class BrowserController {
   ) {
     const { services } = app
     const saved = isPrivate ? null : services.storage.loadWorkspace()
-    this.state = saved ?? createWorkspace(this.stamp())
+    this.state = saved ? this.opening(saved) : createWorkspace(this.stamp())
     // The list of downloads of a private window ends with it.
     this.downloads = isPrivate ? createDownloads() : services.downloads
 
@@ -133,6 +133,10 @@ export class BrowserController {
   /** What the workspace functions need to know about the outside world. */
   stamp(): Ctx {
     return { now: Date.now(), newId: randomUUID, newTabsLast: this.app.settings.get().tabLayout === 'top' }
+  }
+
+  private opening(saved: WorkspaceState): WorkspaceState {
+    return this.app.settings.get().startup === 'fresh' ? startFresh(saved, this.stamp()) : saved
   }
 
   get activeTabId(): Id | null {

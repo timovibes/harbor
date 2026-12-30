@@ -100,7 +100,8 @@ const settings = object<SettingsPatch>({
   sidebarWidth: optional(number(0, 10_000)),
   sidebarHidden: optional(flag),
   askWhereToSave: optional(flag),
-  savePasswords: optional(flag)
+  savePasswords: optional(flag),
+  startup: optional(oneOf('continue', 'fresh')),
 })
 
 const DROP_TARGETS: { [S in DropTarget['section']]: Check<Extract<DropTarget, { section: S }>> } = {

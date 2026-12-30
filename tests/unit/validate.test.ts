@@ -97,6 +97,7 @@ describe('parseCommand', () => {
     ['a rectangle that is not a number', { type: 'layout.setContentRect', rect: { x: NaN, y: 0, width: 1, height: 1 }, radius: 0 }],
     ['a negative width', { type: 'layout.setContentRect', rect: { x: 0, y: 0, width: -1, height: 1 }, radius: 0 }],
     ['an unknown search engine', { type: 'settings.update', patch: { searchEngine: 'elsewhere' } }],
+    ['a startup that is not offered', { type: 'settings.update', patch: { startup: 'sometimes' } }],
     ['a picture for somewhere else', { type: 'page.picture', tabId: 'a', to: '/etc/passwd' }],
     ['a number of hours that is not offered', { type: 'settings.update', patch: { archiveAfterHours: 13 } }],
     ['a list of settings', { type: 'settings.update', patch: [] }],

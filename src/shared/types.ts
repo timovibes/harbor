@@ -148,6 +148,8 @@ export interface Settings {
   askWhereToSave: boolean
   /** Offers to keep the passwords people type. */
   savePasswords: boolean
+  /** What the window opens with: the tabs of last time, or the start page. */
+  startup: 'continue' | 'fresh'
   readerSize: 1 | 2 | 3 | 4 | 5
   readerPaper: 'light' | 'sepia' | 'dark'
 }
@@ -168,6 +170,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sidebarHidden: false,
   askWhereToSave: false,
   savePasswords: true,
+  startup: 'continue',
   readerSize: 3,
   readerPaper: 'light'
 }

@@ -140,6 +140,13 @@ export function clearToday(
   return archiveTabs(s, today.filter((id) => !keep(id)), 'closed', ctx)
 }
 
+/** Every space on its start page, with today's tabs in the archive. Pinned tabs and favorites stay where they are. */
+export function startFresh(s: WorkspaceState, ctx: Ctx): WorkspaceState {
+  const state = archiveTabs(s, s.spaces.flatMap(({ today }) => today), 'closed', ctx)
+  if (state.spaces.every(({ activeTabId }) => activeTabId === null)) return state
+  return { ...state, spaces: state.spaces.map((space) => ({ ...space, activeTabId: null })) }
+}
+
 /** Archives today tabs untouched for `maxAgeMs`, except those `keep` returns true for. */
 export function autoArchive(s: WorkspaceState, maxAgeMs: number, ctx: Ctx, keep: (tabId: Id) => boolean): WorkspaceState {
   if (!(maxAgeMs > 0)) return s

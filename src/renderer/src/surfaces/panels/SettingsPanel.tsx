@@ -1,5 +1,5 @@
 import { SEARCH_ENGINES } from '@shared/address'
-import { type SearchEngineId, type Settings, SIDEBAR_MAX, SIDEBAR_MIN } from '@shared/types'
+import { type SearchEngineId, type Settings, type SettingsPatch, SIDEBAR_MAX, SIDEBAR_MIN } from '@shared/types'
 import { type ReactNode, useEffect, useId, useState } from 'react'
 import { send, useSnapshot } from '../../store'
 import { Select, Switch } from '../../ui'
@@ -32,7 +32,17 @@ const SLEEP_AFTER: { value: Settings['sleepAfterMinutes']; label: string }[] = [
   { value: 0, label: 'Never' }
 ]
 
-const update = (patch: Partial<Settings>): void => send({ type: 'settings.update', patch })
+const STARTUP: { value: Settings['startup']; label: string }[] = [
+  { value: 'continue', label: 'Continue where I left off' },
+  { value: 'fresh', label: 'Start fresh' }
+]
+
+const STARTUP_NOTES: Record<Settings['startup'], string> = {
+  continue: 'Opens with the tabs you had last time.',
+  fresh: "Opens on the start page. Today's tabs move to the archive. Pinned tabs and favorites stay."
+}
+
+const update = (patch: SettingsPatch): void => send({ type: 'settings.update', patch })
 
 export function SettingsPanel() {
   const settings = useSnapshot((s) => s.snapshot?.settings)
@@ -46,6 +56,17 @@ export function SettingsPanel() {
       <div className="settings">
         <Group title="Appearance">
           <Appearance settings={settings} />
+        </Group>
+
+        <Group title="Startup">
+          <Setting title="When Harbor opens" note={STARTUP_NOTES[settings.startup]}>
+            <Select
+              label="When Harbor opens"
+              value={settings.startup}
+              options={STARTUP}
+              onChange={(startup) => update({ startup })}
+            />
+          </Setting>
         </Group>
 
         <Group title="Search">
