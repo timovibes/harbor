@@ -182,7 +182,12 @@
   display: block;
 }
 
-/* The menu hangs from its button, over the page. */
+/* The menu hangs from its button, over the page. The start page comes later in the document, so without this it would lie
+   over the menu, unseen, and take the clicks. */
+.top-bar:has(.menu) {
+  z-index: var(--z-pop);
+}
+
 .top-bar .main-menu {
   position: relative;
 }
