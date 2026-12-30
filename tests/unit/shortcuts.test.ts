@@ -28,7 +28,7 @@ describe('matchShortcut', () => {
     ['w', 'KeyW', ['control'], 'tab.close'],
     ['T', 'KeyT', ['control', 'shift'], 'tab.reopen'],
     ['s', 'KeyS', ['control'], 'window.sidebar'],
-    ['d', 'KeyD', ['control'], 'tab.togglePin'],
+    ['d', 'KeyD', ['control'], 'page.bookmark'],
     ['Tab', 'Tab', ['control'], 'tab.next'],
     ['Tab', 'Tab', ['control', 'shift'], 'tab.previous'],
     ['9', 'Digit9', ['control'], 'tab.last'],

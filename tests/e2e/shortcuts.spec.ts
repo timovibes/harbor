@@ -37,7 +37,7 @@ test('page shortcuts do their job and the page never sees them', async ({ win, s
   const id = await typingIn(win, server.url('/plain?title=page'))
   await win.run(id, "window.seen = []; addEventListener('keydown', (event) => seen.push(event.key), true)")
 
-  await win.press('Control+D')
+  await win.press('Control+Shift+P')
   await win.waitFor('the tab is pinned', ({ workspace }) => workspace.tabs[id]!.section === 'pinned')
   await win.press('Control+=')
   await win.waitFor('the page is larger', ({ runtime }) => runtime[id]!.zoom > 1)

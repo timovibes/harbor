@@ -14,6 +14,7 @@ function snapshotWithArchive(): Snapshot {
     settings: DEFAULT_SETTINGS,
     downloads: [],
     permissions: [],
+    bookmarks: [],
     signIn: null,
     passwordOffer: null,
     peekTabId: null,

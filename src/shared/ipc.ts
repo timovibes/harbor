@@ -122,6 +122,9 @@ export type Command =
   | { type: 'history.delete'; url: string }
   /** Adds the bookmarks of another browser to the active space, in folders. */
   | { type: 'bookmarks.import'; sourceId: string }
+  /** Puts a star on a page, or takes it away. */
+  | { type: 'bookmark.toggle'; tabId: Id }
+  | { type: 'bookmark.delete'; bookmarkId: Id }
   | { type: 'data.clear'; what: Array<'history' | 'cookies' | 'cache'>; since: 'hour' | 'day' | 'all' }
 
 export type CommandType = Command['type']
@@ -154,6 +157,7 @@ export type UiAction =
   | 'commandBar.editUrl'
   | 'find.open'
   | 'sidebar.toggle'
+  | 'panel.bookmarks'
   | 'panel.history'
   | 'panel.downloads'
   | 'panel.archive'

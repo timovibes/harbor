@@ -1,6 +1,6 @@
 import type { Session, WebContents } from 'electron'
 import type {
-  DownloadItem, HistoryEntry, Id, PermissionRequest, SavedLogin, SavedPermission, SearchEngineId, Settings, TopSite,
+  Bookmark, DownloadItem, HistoryEntry, Id, PermissionRequest, SavedLogin, SavedPermission, SearchEngineId, Settings, TopSite,
   WorkspaceState
 } from '@shared/types'
 
@@ -32,6 +32,14 @@ export interface HistoryService {
   /** Deletes visits at or after `since` (epoch ms); 0 deletes everything. */
   clear(since: number): void
   close(): void
+}
+
+export interface BookmarkService {
+  list(): Bookmark[]
+  /** True when it is in the list, also when it was already. */
+  add(url: string, title: string): boolean
+  delete(id: Id): boolean
+  onChange(listener: () => void): Off
 }
 
 export interface ShieldService {

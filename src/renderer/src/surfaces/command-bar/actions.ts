@@ -3,9 +3,7 @@ import { type ShortcutCommand, SHORTCUTS } from '@shared/shortcuts'
 import type { Id, Snapshot, Tab } from '@shared/types'
 import { orderedTabs, splitOf, visibleTabs } from '@shared/workspace'
 import {
-  Archive, ArrowLeft, ArrowRight, Columns2, Copy, Download, EyeOff, FolderPlus, History, Keyboard, type LucideIcon,
-  LogOut, Maximize, Palette, PanelLeft, Pencil, Pin, Plus, Printer, RotateCcw, Search, Settings, SquareTerminal, Star,
-  Volume2, X, ZoomIn, ZoomOut
+  Archive, ArrowLeft, ArrowRight, Bookmark, Columns2, Copy, Download, EyeOff, FileCode, FolderPlus, History, Keyboard, type LucideIcon, LogOut, Maximize, Palette, PanelLeft, Pencil, Pin, Plus, Printer, RotateCcw, Search, Settings, Smartphone, SquareMousePointer, SquareTerminal, Star, Volume2, X, ZoomIn, ZoomOut
 } from 'lucide-react'
 import { activeSpace, activeTab, handleUiAction, send } from '../../store'
 import type { RankableAction } from '../ranking'
@@ -27,6 +25,7 @@ interface Extra {
  * the keyboard at the moment that closing the bar gives it back to the page, such as "Find in page".
  */
 const FROM_SHORTCUTS: Record<string, Extra> = {
+  'panel.bookmarks': { icon: Bookmark, keywords: 'saved starred pages' },
   'panel.history': { icon: History, keywords: 'visited pages' },
   'panel.downloads': { icon: Download, keywords: 'files' },
   'panel.archive': { icon: Archive, keywords: 'closed old tabs' },
@@ -49,7 +48,12 @@ const FROM_SHORTCUTS: Record<string, Extra> = {
   'page.zoomOut': { icon: ZoomOut, keywords: 'smaller' },
   'page.zoomReset': { icon: Search, keywords: 'size' },
   'page.print': { icon: Printer, keywords: 'pdf paper' },
-  'page.devtools': { icon: SquareTerminal, keywords: 'inspect console' },
+  'page.bookmark': { icon: Bookmark, keywords: 'save star favourite' },
+  'page.devtools': { icon: SquareTerminal, keywords: 'inspect console devtools' },
+  'dev.console': { icon: SquareTerminal, keywords: 'devtools javascript log' },
+  'dev.pick': { icon: SquareMousePointer, keywords: 'devtools inspect element' },
+  'dev.phone': { icon: Smartphone, keywords: 'devtools device mobile responsive' },
+  'dev.source': { icon: FileCode, keywords: 'html code' },
   'window.sidebar': { icon: PanelLeft },
   'window.fullscreen': { icon: Maximize },
   'app.quit': { icon: LogOut, keywords: 'exit close' }
@@ -80,6 +84,7 @@ function commandFor(command: ShortcutCommand, snapshot: Snapshot, tab: Tab | nul
   }
   if (!tab) return null
   const tabId = tab.id
+  const isPage = runtime !== undefined && !runtime.start && !runtime.error
   switch (command) {
     case 'closeTab':
       return { type: 'tab.close', tabId }
@@ -107,6 +112,8 @@ function commandFor(command: ShortcutCommand, snapshot: Snapshot, tab: Tab | nul
       return { type: 'tab.copyUrl', tabId }
     case 'print':
       return { type: 'tab.print', tabId }
+    case 'bookmark':
+      return isPage ? { type: 'bookmark.toggle', tabId } : null
     case 'devtools':
       return { type: 'tab.devtools', tabId }
   }

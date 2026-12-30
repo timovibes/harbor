@@ -17,6 +17,7 @@ import { createHistory } from './services/history'
 import { createPasswords } from './services/passwords'
 import { createPermissions } from './services/permissions'
 import { createShields } from './services/shields'
+import { createSavedBookmarks } from './services/saved-bookmarks'
 import { createStorage } from './services/storage'
 import { createSuggest } from './services/suggest'
 import type { DownloadService } from './services/types'
@@ -47,6 +48,7 @@ class Harbor implements AppContext {
     this.services = {
       storage: createStorage(data),
       history: createHistory(join(data, 'history.db')),
+      bookmarks: createSavedBookmarks(join(data, 'bookmarks.json')),
       shields: createShields(join(data, 'shields')),
       downloads: createDownloads(),
       permissions: createPermissions(join(data, 'permissions.json')),

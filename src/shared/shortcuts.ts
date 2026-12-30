@@ -19,6 +19,7 @@ export type ShortcutCommand =
   | 'zoomOut'
   | 'zoomReset'
   | 'copyUrl'
+  | 'bookmark'
   | 'print'
   | 'devtools'
   | 'newPrivateWindow'
@@ -53,7 +54,7 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'tab.new', keys: ['Ctrl+T'], label: 'New tab', group: 'Tabs', run: { ui: 'commandBar.newTab' } },
   { id: 'tab.close', keys: ['Ctrl+W'], label: 'Close tab', group: 'Tabs', run: { command: 'closeTab' } },
   { id: 'tab.reopen', keys: ['Ctrl+Shift+T'], label: 'Reopen closed tab', group: 'Tabs', run: { command: 'reopenTab' } },
-  { id: 'tab.togglePin', keys: ['Ctrl+D'], label: 'Pin or unpin tab', group: 'Tabs', run: { command: 'togglePin' } },
+  { id: 'tab.togglePin', keys: ['Ctrl+Shift+P'], label: 'Pin or unpin tab', group: 'Tabs', run: { command: 'togglePin' } },
   { id: 'tab.next', keys: ['Ctrl+Tab'], label: 'Next tab', group: 'Tabs', run: { command: 'nextTab' } },
   { id: 'tab.previous', keys: ['Ctrl+Shift+Tab'], label: 'Previous tab', group: 'Tabs', run: { command: 'previousTab' } },
   { id: 'tab.byIndex', keys: ['Ctrl+1–8'], label: 'Go to a tab by position', group: 'Tabs', run: { command: 'activateTab', index: 0 } },
@@ -65,6 +66,7 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'space.previous', keys: ['Ctrl+Alt+Left'], label: 'Previous space', group: 'Spaces', run: { command: 'previousSpace' } },
 
   { id: 'page.editUrl', keys: ['Ctrl+L'], label: 'Edit the address', group: 'Page', run: { ui: 'commandBar.editUrl' } },
+  { id: 'page.bookmark', keys: ['Ctrl+D'], label: 'Bookmark the page', group: 'Page', run: { command: 'bookmark' } },
   { id: 'page.copyUrl', keys: ['Ctrl+Shift+C'], label: 'Copy the address', group: 'Page', run: { command: 'copyUrl' } },
   { id: 'page.back', keys: ['Alt+Left'], label: 'Back', group: 'Page', run: { command: 'back' } },
   { id: 'page.forward', keys: ['Alt+Right'], label: 'Forward', group: 'Page', run: { command: 'forward' } },
@@ -77,6 +79,7 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'page.print', keys: ['Ctrl+P'], label: 'Print', group: 'Page', run: { command: 'print' } },
   { id: 'page.devtools', keys: ['Ctrl+Shift+I', 'F12'], label: 'Developer tools', group: 'Page', run: { command: 'devtools' } },
 
+  { id: 'panel.bookmarks', keys: ['Ctrl+Shift+O'], label: 'Bookmarks', group: 'Window', run: { ui: 'panel.bookmarks' } },
   { id: 'panel.history', keys: ['Ctrl+H'], label: 'History', group: 'Window', run: { ui: 'panel.history' } },
   { id: 'panel.downloads', keys: ['Ctrl+J'], label: 'Downloads', group: 'Window', run: { ui: 'panel.downloads' } },
   { id: 'panel.archive', keys: ['Ctrl+Shift+A'], label: 'Archive', group: 'Window', run: { ui: 'panel.archive' } },

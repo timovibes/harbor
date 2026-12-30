@@ -561,6 +561,7 @@ export class BrowserController {
       settings: this.app.settings.get(),
       downloads: this.downloads.list(),
       permissions: this.permissionRequests(),
+      bookmarks: this.app.services.bookmarks.list(),
       signIn: this.signIn,
       passwordOffer: this.fullscreenTabId ? null : this.passwords.offer,
       peekTabId: peek?.id ?? null,
@@ -580,6 +581,7 @@ export class BrowserController {
     this.cleanups.push(
       settings.onChange(applySettings),
       services.permissions.onChange(() => this.publisher.mark('permissions')),
+      services.bookmarks.onChange(() => this.publisher.mark('bookmarks')),
       services.passwords.onChange(() => {
         for (const page of this.views.all()) page.setLogins(this.passwords.loginsFor(page).length)
       }),

@@ -206,6 +206,14 @@ export interface PermissionRequest {
   detail: string | null
 }
 
+/** A page the user has put a star on. */
+export interface Bookmark {
+  id: Id
+  url: string
+  title: string
+  addedAt: number
+}
+
 /** An answer the user asked Harbor to remember. */
 export interface SavedPermission {
   profileId: Id
@@ -279,6 +287,8 @@ export interface Snapshot {
   settings: Settings
   downloads: DownloadItem[]
   permissions: PermissionRequest[]
+  /** Newest first. */
+  bookmarks: Bookmark[]
   /** The oldest unanswered one from the active tab, or from the peek over it. */
   signIn: SignInRequest | null
   passwordOffer: PasswordOffer | null

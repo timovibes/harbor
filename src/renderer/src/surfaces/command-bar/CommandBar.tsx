@@ -5,7 +5,7 @@ import { type ClipboardEvent, type KeyboardEvent, useEffect, useId, useMemo, use
 import { activeTab, isEmptyTab, send, tabTitle, useSnapshot, useUi } from '../../store'
 import { Glass, Kbd, Scrim } from '../../ui'
 import { closeCommandBar } from '../close'
-import { type KnownSite, rank, type TabCandidate } from '../ranking'
+import { type KnownSite, matchScore, rank, type TabCandidate } from '../ranking'
 import { useKnownIcons } from '../useKnownIcons'
 import { barActions } from './actions'
 import { type BarRow, BarRowView } from './BarRowView'
@@ -14,6 +14,8 @@ import { destination, unwrapUrl } from './search-url'
 import { useHistory, useSuggestions } from './useAnswers'
 import { useCompletedInput } from './useCompletedInput'
 import './command-bar.css'
+
+const MAX_BOOKMARKS = 20
 
 export function CommandBar() {
   const mode = useUi((s) => s.commandBar)
@@ -73,7 +75,15 @@ function SearchBar({ editing = false, inPage = false, emptyTabId = null, snapsho
   const [historyQuery, setHistoryQuery] = useState('')
   const history = useHistory(historyQuery)
   const icons = useKnownIcons(useMemo(() => history.map(({ url }) => url), [history]))
-  const historyCandidates = useMemo(() => history.map((entry) => ({ entry, address: displayUrl(entry.url) })), [history])
+  const { bookmarks } = snapshot
+  // Bookmarks come first, because somebody chose to keep them. Before anything is typed the list is about what is recent.
+  const historyCandidates = useMemo(() => {
+    const starred = historyQuery ? bookmarks.map(({ url, title, addedAt }) => ({ url, title, visitedAt: addedAt, visitCount: 1 })) : []
+    const matching = starred.filter(({ url, title }) => matchScore(historyQuery, title) > 0 || matchScore(historyQuery, displayUrl(url)) > 0)
+    const kept = new Set(matching.map(({ url }) => url))
+    return [...matching.slice(0, MAX_BOOKMARKS), ...history.filter(({ url }) => !kept.has(url))]
+      .map((entry) => ({ entry, address: displayUrl(entry.url) }))
+  }, [bookmarks, history, historyQuery])
   const sites = useMemo(() => {
     const siteOf = ({ tab, address }: TabCandidate): KnownSite => ({ url: tab.url, address })
     // An address that failed, such as a guess at https, must not win over the one that works.

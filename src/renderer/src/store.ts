@@ -7,7 +7,7 @@ export const useSnapshot = create<{ snapshot: Snapshot | null }>(() => ({ snapsh
 
 export const send = (command: Command): void => window.harbor.send(command)
 
-export type Panel = 'history' | 'downloads' | 'archive' | 'settings' | 'shortcuts'
+export type Panel = 'bookmarks' | 'history' | 'downloads' | 'archive' | 'settings' | 'shortcuts'
 export type Dialog =
   | { kind: 'space'; spaceId: Id | null }
   | { kind: 'folder'; folderId: Id | null }
@@ -82,6 +82,7 @@ export function handleUiAction(event: Extract<UiEvent, { type: 'ui' }>): void {
       set({ sidebarPeek: false })
       return send({ type: 'settings.update', patch: { sidebarHidden: !hidden } })
     }
+    case 'panel.bookmarks':
     case 'panel.history':
     case 'panel.downloads':
     case 'panel.archive':

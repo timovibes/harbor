@@ -1,7 +1,7 @@
 import type { UiAction } from '@shared/ipc'
 import { SHORTCUTS } from '@shared/shortcuts'
 import {
-  Archive, ArrowDownToLine, Ellipsis, History, Keyboard, type LucideIcon, Power, Settings, VenetianMask
+  Archive, ArrowDownToLine, Bookmark, Ellipsis, History, Keyboard, type LucideIcon, Power, Settings, VenetianMask
 } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { type FocusEvent, type KeyboardEvent, useLayoutEffect, useRef } from 'react'
@@ -65,6 +65,7 @@ function Menu({ onEscape }: { onEscape(): void }) {
       transition={{ type: 'spring', stiffness: 700, damping: 40 }}
       onKeyDown={onKeyDown}
     >
+      <PanelItem action="panel.bookmarks" icon={Bookmark} label="Bookmarks" />
       <PanelItem action="panel.history" icon={History} label="History" />
       <PanelItem action="panel.downloads" icon={ArrowDownToLine} label="Downloads" />
       <PanelItem action="panel.archive" icon={Archive} label="Archive" />

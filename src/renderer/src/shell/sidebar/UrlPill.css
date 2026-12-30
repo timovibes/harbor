@@ -92,6 +92,19 @@
   display: none;
 }
 
+.url-star[data-on] svg {
+  color: var(--accent);
+  fill: currentColor;
+}
+
+.url-star svg {
+  transition: scale 320ms var(--ease-spring);
+}
+
+.url-star:active svg {
+  scale: 0.7;
+}
+
 .url-pill:is(:hover, :focus-within) .url-actions {
   display: flex;
 }

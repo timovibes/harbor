@@ -60,7 +60,7 @@ function runCommand(c: BrowserController, command: ShortcutCommand): void {
 type TabShortcut = Extract<
   ShortcutCommand,
   | 'closeTab' | 'togglePin' | 'reload' | 'hardReload' | 'back' | 'forward' | 'zoomIn' | 'zoomOut' | 'zoomReset' | 'copyUrl'
-  | 'print' | 'devtools'
+  | 'bookmark' | 'reader' | 'savePicture' | 'print' | 'devtools' | 'console' | 'pickElement' | 'phoneView' | 'viewSource'
 >
 
 function runOnTab(c: BrowserController, command: TabShortcut, tabId: Id): void {
@@ -87,6 +87,8 @@ function runOnTab(c: BrowserController, command: TabShortcut, tabId: Id): void {
       return c.run({ type: 'tab.copyUrl', tabId })
     case 'print':
       return c.run({ type: 'tab.print', tabId })
+    case 'bookmark':
+      return c.run({ type: 'bookmark.toggle', tabId })
     case 'devtools':
       return c.run({ type: 'tab.devtools', tabId })
   }

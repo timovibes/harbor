@@ -1,6 +1,6 @@
-import { displayUrl, hostOf, splitHost } from '@shared/address'
+import { displayUrl, hostOf, isWebUrl, splitHost } from '@shared/address'
 import type { TabRuntime } from '@shared/types'
-import { Check, Globe, House, KeyRound, Link, Lock, Search, ShieldCheck, TriangleAlert } from 'lucide-react'
+import { Check, Globe, House, KeyRound, Link, Lock, Search, ShieldCheck, Star, TriangleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { activeTab, handleUiAction, send, useUi } from '../../store'
 import { IconButton } from '../../ui'
@@ -20,10 +20,12 @@ export function UrlPill() {
       blocked: runtime?.blocked ?? 0,
       loading: runtime?.loading ?? false,
       zoom: runtime?.zoom ?? 1,
-      logins: runtime?.logins ?? 0
+      logins: runtime?.logins ?? 0,
+      isBookmarked: tab !== null && s.bookmarks.some((bookmark) => bookmark.url === tab.url),
+      canBookmark: tab !== null && isWebUrl(tab.url) && !runtime?.error
     }
   })
-  const { tabId, url, host, blocked, loading, zoom, logins } = page
+  const { tabId, url, host, blocked, loading, zoom, logins, isBookmarked, canBookmark } = page
   if (!tabId || !host) {
     return (
       <div className="url-pill">
@@ -75,6 +77,17 @@ export function UrlPill() {
       <span className="url-actions">
         <CopyButton key={tabId} tabId={tabId} />
       </span>
+      {canBookmark && (
+        <span className="url-star" data-on={isBookmarked || undefined}>
+          <IconButton
+            icon={Star}
+            size={14}
+            label={isBookmarked ? 'Remove the bookmark' : 'Bookmark this page'}
+            aria-pressed={isBookmarked}
+            onClick={() => send({ type: 'bookmark.toggle', tabId })}
+          />
+        </span>
+      )}
     </div>
   )
 }

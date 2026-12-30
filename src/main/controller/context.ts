@@ -2,7 +2,7 @@ import type { CommandOf } from '@shared/ipc'
 import type { Session } from 'electron'
 import type { BrowserController } from '../controller'
 import type {
-  DownloadService, FaviconService, HistoryService, PasswordService, PermissionService, ShieldService, StorageService, SuggestService
+  BookmarkService, DownloadService, FaviconService, HistoryService, PasswordService, PermissionService, ShieldService, StorageService, SuggestService
 } from '../services/types'
 import type { Sessions } from './sessions'
 import type { SettingsStore } from './settings-store'
@@ -10,6 +10,7 @@ import type { SettingsStore } from './settings-store'
 export interface Services {
   storage: StorageService
   history: HistoryService
+  bookmarks: BookmarkService
   shields: ShieldService
   downloads: DownloadService
   permissions: PermissionService

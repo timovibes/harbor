@@ -198,6 +198,10 @@ const HANDLERS: Handlers = {
   'download.clearFinished': (c) => c.downloads.clearFinished(),
   'history.delete': (c, { url }) => c.app.services.history.delete(url),
   'bookmarks.import': (c, { sourceId }) => void importFrom(c, sourceId),
+  'bookmark.toggle': (c, { tabId }) => toggleBookmark(c, tabId),
+  'bookmark.delete': (c, { bookmarkId }) => {
+    if (!c.app.services.bookmarks.delete(bookmarkId)) c.toast('Could not remove the bookmark', 'error')
+  },
   'data.clear': (c, command) => void clearData(c, command)
 }
 
@@ -246,6 +250,17 @@ export function copyLink(c: BrowserController, url: string): void {
     () => c.toast('Link copied', 'success'),
     () => c.toast('Could not copy the link', 'error')
   )
+}
+
+function toggleBookmark(c: BrowserController, tabId: Id): void {
+  const tab = c.getTab(tabId)
+  const runtime = c.views.get(tabId)?.runtime
+  if (!tab || runtime?.error || !isWebUrl(tab.url)) return c.toast('Open a page to bookmark it', 'info')
+  const { bookmarks } = c.app.services
+  const known = bookmarks.list().find(({ url }) => url === tab.url)
+  const isDone = known ? bookmarks.delete(known.id) : bookmarks.add(tab.url, tab.customTitle || tab.title || tab.url)
+  if (!isDone) c.toast('Could not change your bookmarks', 'error')
+  else c.toast(known ? 'Bookmark removed' : 'Bookmark saved', 'success')
 }
 
 /** How long a copied password stays on the clipboard. */
