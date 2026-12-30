@@ -6,17 +6,23 @@ It is a personal project at version 0.1. It works, but it has had far less testi
 
 ## Features
 
-- **Start page.** A search box, the sites you use most and the pages you had open last. The plus opens another one every time. Searches go to Google until you pick another search engine in Settings.
+- **Start page.** A clock, a search box, the sites you use most and the pages you had open last. The plus opens another one every time. Searches go to Google until you pick another search engine in Settings.
 - **Tabs on the side or along the top.** Switch in Settings, under Appearance.
-- **Themes.** Nine of them, each in dark and light, or separate colours for every space.
+- **Themes.** Nine of them, each in dark and light, or separate colours for every space. A photo of your own can go behind it all.
+- **Five styles.** Glass that bends what is behind it, Calm and flat, Studio with its grid and one loud colour, Paper set like a book, and Blocks in big, bright, round pieces. The last three have colours of their own, and a theme changes only their accent.
+- **Startup.** Continue with the tabs of last time, or start fresh every time.
 - **Spaces.** Separate sets of tabs, each with its own name, icon and colours. A space can have its own profile, which means its own cookies and logins.
 - **Three kinds of tab.** Favorites are shared by every space of a profile. Pinned tabs stay put, can be grouped in folders and return to their home address when closed. The rest are archived after 12 hours without use (you can change this, or turn it off) and can be brought back from the archive.
 - **Command bar.** One field to open an address, search the web, switch to an open tab or find a page in your history.
 - **Split view.** Two or three pages next to each other, side by side or stacked, with gaps you can drag.
 - **Peek.** Shift+click a link to look at it in a floating card, then close it, keep it as a tab or put it beside the current page.
 - **Tracker and ad blocking.** On from the first launch, with a count for each page. Google's sign-in page is left alone.
-- **Passwords.** Harbor offers to save them, and fills one in when you click the key in the address bar.
-- **Bookmarks from other browsers.** Settings brings them in from Chrome, Brave, Chromium, Edge or Vivaldi, as pinned tabs in folders.
+- **Passwords.** Harbor offers to save them, and fills one in when you click the key in the address bar. In a separate sign-in window, click the empty field.
+- **Bookmarks.** The star in the address bar keeps a page. They have a list of their own, and the command bar finds them. Settings brings in those of Chrome, Brave, Chromium, Edge or Vivaldi, as pinned tabs in folders.
+- **Reader mode.** Shows an article without anything around it, in the size and colour you like.
+- **Floating video.** Keeps a video in a small window while you do something else.
+- **Pictures of a page.** Save what you see to your Pictures folder, or copy it.
+- **Developer tools.** All of Chromium's, beside the page or in a window: elements, console, network, sources, and phone and tablet sizes. Page source too.
 - **Private windows.** Kept in memory only.
 - **The usual things.** History, downloads, find in page, zoom, screen sharing, permission prompts, mute, and sleep for tabs you have not used in a while.
 
@@ -82,7 +88,7 @@ They work wherever the keyboard focus is, including inside a page.
 | Ctrl+T | New tab |
 | Ctrl+W | Close tab |
 | Ctrl+Shift+T | Reopen closed tab |
-| Ctrl+D | Pin or unpin tab |
+| Ctrl+Shift+P | Pin or unpin tab |
 | Ctrl+Tab, Ctrl+Shift+Tab | Next, previous tab |
 | Ctrl+1 to Ctrl+8, Ctrl+9 | Go to a tab by position, last tab |
 | Ctrl+Shift+D | Split with the previous tab |
@@ -91,15 +97,24 @@ They work wherever the keyboard focus is, including inside a page.
 | Ctrl+Alt+Left, Ctrl+Alt+Right | Previous, next space |
 | **Page** | |
 | Ctrl+L | Edit the address |
-| Ctrl+Shift+C | Copy the address |
+| Ctrl+D | Bookmark the page |
+| Ctrl+Alt+C | Copy the address |
 | Alt+Left, Alt+Right | Back, forward |
 | Ctrl+R or F5 | Reload |
 | Ctrl+Shift+R | Reload without the cache |
 | Ctrl+F | Find in page |
 | Ctrl++, Ctrl+-, Ctrl+0 | Zoom in, zoom out, reset zoom |
+| F9 | Reader mode |
+| Ctrl+Shift+S | Save a picture of the page |
 | Ctrl+P | Print |
+| **Developer** | |
 | Ctrl+Shift+I or F12 | Developer tools |
+| Ctrl+Shift+J | Console |
+| Ctrl+Shift+C | Pick an element to inspect |
+| Ctrl+Shift+M | Phone and tablet sizes |
+| Ctrl+U | View page source |
 | **Window** | |
+| Ctrl+Shift+O | Bookmarks |
 | Ctrl+H | History |
 | Ctrl+J | Downloads |
 | Ctrl+Shift+A | Archive |
@@ -113,7 +128,7 @@ They work wherever the keyboard focus is, including inside a page.
 ## Privacy
 
 - Harbor has no accounts, no sync and no telemetry.
-- Everything it saves stays in `~/.config/Harbor` on your computer: open tabs, history and the icons of the sites in it, settings, permissions, cookies and the cache. Only saved passwords are encrypted, so anyone who can read your files can read the rest.
+- Everything it saves stays in `~/.config/Harbor` on your computer: open tabs, bookmarks, history and the icons of the sites in it, settings, your photo for the wallpaper, permissions, cookies and the cache. Only saved passwords are encrypted, so anyone who can read your files can read the rest.
 - It makes a few requests of its own. It asks npm once a day which version of Electron is the newest. It downloads filter lists for the blocker when it starts and about once a week after that, and it fetches the icons of pages you visit from those sites. The first time it runs, Chromium also downloads a spelling dictionary for your language from Google, and it can do so again for a new profile or private window.
 - Saved passwords are encrypted with a key from the keyring of your desktop, such as GNOME Keyring. Without one Harbor saves none. They belong to one profile and one exact site, and nothing is saved or filled in from a private window. The names of the sites and your user names there are not encrypted. A password you copy leaves the clipboard after a minute, if Harbor is still running.
 - What you type in the command bar stays on your computer until you press Enter, unless you turn on search suggestions, which send it to your search engine as you type. They are off by default and never used in private windows.
@@ -124,8 +139,8 @@ They work wherever the keyboard focus is, including inside a page.
 
 ## What it does not do
 
-- No browser extensions and no sync. From other browsers it imports bookmarks, but no passwords or history.
-- Passwords are not filled in by themselves, in embedded frames or in separate sign-in windows, and Harbor does not suggest new ones.
+- No browser extensions, so no React DevTools and the like, and no sync. From other browsers it imports bookmarks, but no passwords or history.
+- Passwords are not filled in by themselves or in embedded frames, and Harbor does not suggest new ones.
 - No warnings about known dangerous sites, which mainstream browsers get from a service such as Google Safe Browsing.
 - No promise that you can sign in to a Google account. Google refuses browsers built on frameworks such as Electron. Harbor gives its real name on that page, as Google asks, but the answer may still be no.
 - No playback of copy-protected video, so most film and series services will not work.

@@ -120,12 +120,14 @@ matchShortcut(input: { key: string; code: string; control: boolean; meta: boolea
 
 Main listens with `before-input-event` on every view, UI included, so shortcuts work wherever focus is.
 
-Ctrl+T command bar · Ctrl+L edit URL · Ctrl+W close · Ctrl+Shift+T reopen · Ctrl+S sidebar · Ctrl+D pin or unpin ·
+Ctrl+T command bar · Ctrl+L edit URL · Ctrl+W close · Ctrl+Shift+T reopen · Ctrl+S sidebar · Ctrl+Shift+P pin or unpin ·
 Ctrl+Tab / Ctrl+Shift+Tab cycle · Ctrl+1..8 tab, Ctrl+9 last · Alt+1..9 space · Ctrl+Alt+Left/Right space ·
 Ctrl+Shift+D split with the previous tab · Ctrl+R, F5 reload · Ctrl+Shift+R hard reload · Alt+Left/Right history ·
-Ctrl+F find · Ctrl+plus/minus/0 zoom · Ctrl+Shift+C copy URL · Ctrl+H history · Ctrl+J downloads ·
+Ctrl+F find · Ctrl+plus/minus/0 zoom · Ctrl+D bookmark · Ctrl+Alt+C copy URL · F9 reader ·
+Ctrl+Shift+S picture of the page · Ctrl+Shift+O bookmarks · Ctrl+H history · Ctrl+J downloads ·
 Ctrl+Shift+A archive · Ctrl+comma settings · Ctrl+slash shortcuts · Ctrl+Shift+N private window · Ctrl+P print ·
-Ctrl+Shift+I, F12 developer tools · F11 fullscreen · Ctrl+Q quit
+Ctrl+Shift+I, F12 developer tools · Ctrl+Shift+J console · Ctrl+Shift+C pick an element · Ctrl+Shift+M phone sizes ·
+Ctrl+U page source · F11 fullscreen · Ctrl+Q quit
 
 ## Main process
 
@@ -226,7 +228,7 @@ Session partitions: `persist:profile-<id>` for regular profiles, `private-<windo
 | `shell/` | `App`, sidebar, the bar along the top (`top/`), title bar, URL pill, favorites, pinned and today lists, folders, space switcher, content frame, split dividers, window controls |
 | `surfaces/` | Command bar, panels (history, downloads, archive, settings, shortcuts), dialogs, find bar, peek frame, permission prompts, toasts, start page and error page |
 | `ui/` | Small shared pieces: Button, IconButton, Kbd, Switch, Select, TextField, Favicon, Scrim, Glass, Waves |
-| `styles/` | `tokens.css` (design tokens), `base.css`; each component has its own CSS file beside it |
+| `styles/` | `tokens.css` (design tokens), `base.css`, `looks/` (Studio, Paper and Blocks); each component has its own CSS file beside it |
 
 `shell/App.tsx` renders `<Surfaces />` from `surfaces/index.tsx`, and `<FindBar />` and `<ContentPages />` from the same
 module in the content frame. The find bar and permission prompts take space at the top of the content frame (they shrink
@@ -238,13 +240,20 @@ Calm, tactile, quick. The window is a wallpaper of soft waves. The page sits on 
 the bar along the top floats on it as a pane of glass that bends what is behind its rim (`ui/Glass.tsx`).
 
 - Colour comes from the theme in `shared/themes.ts` that the settings name, or from the space when each has its own.
-  `themeVars(theme, dark)` in `ui/theme.ts` turns either into CSS variables using `oklch()`, with text contrast of at least 4.5:1 at every hue and intensity, light and dark.
+  `themeVars(theme, dark, style)` in `ui/theme.ts` turns either into CSS variables using `oklch()`, with text contrast of at least 4.5:1 at every hue and intensity, light and dark.
+- `shared/themes.ts` also names the styles. Glass and Calm take all their colours from the theme. Studio, Paper and Blocks
+  have palettes of their own in `ui/plain-styles.ts`, and take only an accent from `settings.accent`. Their shapes and
+  letters are in `styles/looks/`, loaded after every component, on `.window[data-style]`. Corners are the `--r-…` tokens.
+- Glass is nearly clear. Three displacements, one for each colour of light, bend what is behind its rim, and a sheen and a
+  polished edge lie on top. So the waves behind it need strong colours and sharp crests.
 - Glass can only blur what the UI view paints itself. Web pages are other views, so whatever opens over one is nearly
   solid (`--pop`), and is glass only while no page is showing.
 - The window buttons are always in the top right corner. When the sidebar or the top bar is hidden, the title bar keeps
   the way back, the address and a button that shows it again.
-- Type: Inter Variable, bundled. 14px for lists, 17px in the command bar. No all-caps labels.
-- Rows are 38px high with 11px radius; the page card has 16px radius and a 12px margin.
+- Type: Inter Variable, bundled. 14px for lists, 17px in the command bar. No all-caps labels. Studio, Paper and Blocks use
+  the monospaced, serif and rounded fonts of the computer (`--font-mono`, `--font-serif`, `--font-round`).
+- Rows are 38px high with 11px radius; the page card has 16px radius and a 12px margin. The radius of the page is in
+  `content/paneRadius.ts`, because main rounds the real views.
 - Motion explains change: tabs slide to where they went, spaces swipe sideways, the command bar springs in under 200ms.
   Everything respects `prefers-reduced-motion`.
 - Keyboard first: visible focus rings, arrow keys in lists, Escape closes the top layer and returns focus to the page.
